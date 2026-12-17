@@ -11,48 +11,54 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
 :root{
- --primary:#6d4aff; --primary-dark:#5535d6; --primary-light:#e8e4ff;
- --bg:#f5f6fa; --surface:#ffffff; --text:#1a1a2e; --muted:#808096;
- --success:#149e56; --danger:#d64545;
- --border:#e3e4f0; --shadow:0 2px 8px rgba(50,30,140,0.08);
- --c-vak:#2e9bd6; --c-adv:#e07b39; --c-ziek:#c158c9; --c-feest:#1a9e8f;
+ --primary:#6d4aff; --primary-dark:#5535d6; --primary-light:#efecff;
+ --bg:#f3f4f9; --surface:#ffffff; --text:#1a1a2e; --muted:#7a7a92;
+ --success:#0f9d58; --danger:#d64545;
+ --border:#e6e8f2; --shadow:0 1px 2px rgba(30,27,75,.05),0 6px 20px rgba(30,27,75,.06);
+ --c-vak:#2e9bd6; --c-adv:#e07b39; --c-ziek:#c158c9; --c-feest:#1a9e8f; --c-vervoer:#64748b;
+ --radius:18px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;display:flex;flex-direction:column}
-#errBar{display:none;background:var(--danger);color:#fff;padding:8px 12px;font-size:12px;line-height:1.4;white-space:pre-wrap}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.45;display:flex;flex-direction:column}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+#errBar{display:none;background:var(--danger);color:#fff;padding:10px 14px;font-size:12px;line-height:1.4;white-space:pre-wrap}
 
-header{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;padding:12px 16px 14px;box-shadow:0 2px 10px rgba(50,30,140,0.25);z-index:10}
-header .topLine{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-header h1{font-size:1.1rem;font-weight:700}
-header .user{font-size:0.82rem;opacity:0.92;font-weight:600}
-header .sub{font-size:0.7rem;opacity:0.85}
+header{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);color:#fff;padding:16px 18px 18px;box-shadow:0 4px 18px rgba(80,50,200,.25);z-index:10;border-radius:0 0 22px 22px}
+header .topLine{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+header h1{font-size:1.15rem;font-weight:800;letter-spacing:.2px}
+header .user{font-size:0.82rem;opacity:.95;font-weight:600;background:rgba(255,255,255,.16);padding:3px 10px;border-radius:999px}
+header .sub{font-size:0.7rem;opacity:.85}
 
-main{flex:1;overflow-y:auto;padding:12px 12px 76px}
+main{flex:1;overflow-y:auto;padding:14px 14px 110px;max-width:760px;width:100%;margin:0 auto}
 section{display:none;padding:0}
-section.active{display:block}
-.card{background:var(--surface);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow);border:1px solid var(--border)}
-.card h2{font-size:0.95rem;color:var(--primary);margin-bottom:12px;font-weight:700}
+section.active{display:block;animation:fadeIn .18s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--surface);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.card h2{font-size:0.92rem;color:var(--text);margin-bottom:14px;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:4px;height:16px;border-radius:2px;background:linear-gradient(180deg,var(--primary),var(--primary-dark));display:inline-block;flex-shrink:0}
 
-.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
-.stat-tile{background:var(--surface);border-radius:14px;padding:14px 10px;box-shadow:var(--shadow);border:1px solid var(--border);text-align:center}
-.stat-tile .label{font-size:0.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;font-weight:700;margin-bottom:5px}
-.stat-tile .value{font-size:1.45rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.stat-tile{background:var(--surface);border-radius:16px;padding:14px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.stat-tile .stat-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px}
+.stat-tile .label{font-size:0.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;font-weight:700}
+.stat-tile .stat-ico{width:28px;height:28px;border-radius:9px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0}
+.stat-tile .value{font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
 .stat-tile.positive .value{color:var(--success)}
 .stat-tile.negative .value{color:var(--danger)}
-.stat-tile .hint{font-size:0.66rem;color:var(--muted);margin-top:4px}
+.stat-tile .hint{font-size:0.68rem;color:var(--muted);margin-top:4px}
 
-.timer-display{font-size:4.2rem;font-weight:850;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:3px;line-height:1.1;margin:8px 0}
-.timer-status{font-size:0.9rem;text-align:center;color:var(--muted);margin-bottom:14px;min-height:1.3em}
-.timer-buttons{display:flex;flex-direction:column;gap:11px;padding:0 8px}
-.timer-btn{border:none;border-radius:15px;padding:17px 22px;font-size:1rem;font-weight:700;cursor:pointer;width:100%}
-.timer-btn:active{transform:scale(0.97)}
-.timer-btn.primary{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;box-shadow:0 4px 14px rgba(109,76,255,0.35)}
+.timer-display{font-size:4rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:2px;line-height:1.1;margin:10px 0 4px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));-webkit-background-clip:text;background-clip:text;color:transparent}
+.timer-status{font-size:0.88rem;text-align:center;color:var(--muted);margin-bottom:16px;min-height:1.3em}
+.timer-buttons{display:flex;flex-direction:column;gap:10px}
+.timer-btn{border:none;border-radius:14px;padding:16px 20px;font-size:0.98rem;font-weight:700;cursor:pointer;width:100%;transition:transform .05s ease}
+.timer-btn:active{transform:scale(0.98)}
+.timer-btn.primary{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;box-shadow:0 6px 16px rgba(109,76,255,.35)}
 .timer-btn.secondary{background:var(--primary-light);color:var(--primary-dark)}
-.timer-btn.danger{background:var(--danger);color:#fff}
-.timer-hint{font-size:0.73rem;color:var(--muted);text-align:center;margin-top:10px;line-height:1.45}
+.timer-btn.danger{background:#fdecec;color:var(--danger)}
+.timer-hint{font-size:0.73rem;color:var(--muted);text-align:center;margin-top:12px;line-height:1.5}
 
-.badge{display:inline-block;padding:3px 9px;border-radius:11px;font-size:0.68rem;font-weight:800;color:#fff;text-transform:uppercase;vertical-align:middle}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:0.66rem;font-weight:700;color:#fff;letter-spacing:.3px;vertical-align:middle}
 .bg-werk{background:var(--primary)}
 .bg-vak{background:var(--c-vak)}
 .bg-adv{background:var(--c-adv)}
@@ -61,56 +67,68 @@ section.active{display:block}
 .bg-miss{background:var(--danger)}
 .bg-verw{background:#b3b0c8}
 .bg-vrij{background:#b3b0c8}
+.bg-vervoer{background:var(--c-vervoer)}
 
+.table-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:14px}
 .data-table{width:100%;border-collapse:collapse;font-size:0.82rem}
-.data-table th{color:var(--muted);font-size:0.7rem;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;text-align:right;padding:7px 6px;border-bottom:2px solid var(--border);white-space:nowrap}
-.data-table td{padding:9px 6px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+.data-table th{color:var(--muted);font-size:0.66rem;text-transform:uppercase;letter-spacing:0.6px;font-weight:700;text-align:right;padding:10px 8px;border-bottom:1px solid var(--border);white-space:nowrap;background:#fafbfe}
+.data-table td{padding:10px 8px;border-bottom:1px solid #eef0f7;text-align:right;white-space:nowrap}
+.data-table tr:last-child td{border-bottom:none}
 .data-table td:first-child,.data-table th:first-child{text-align:left}
-.data-table tfoot td{font-weight:800;border-top:2px solid var(--border);padding:11px 6px}
+.data-table tfoot td{font-weight:800;border-top:2px solid var(--border);border-bottom:none;padding:12px 8px;background:#fafbfe}
 .pos{color:var(--success);font-weight:700}
 .neg{color:var(--danger);font-weight:700}
 .neu{color:var(--muted)}
 
 .form-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:flex-end}
 .form-field{flex:1;min-width:130px}
-.form-field label{display:block;font-size:0.72rem;color:var(--muted);margin-bottom:4px;font-weight:600}
-.form-field input,.form-field select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;font-size:0.92rem;color:var(--text)}
-.form-field input:focus,.form-field select:focus{outline:2px solid var(--primary);outline-offset:-1px}
+.form-field label{display:block;font-size:0.72rem;color:var(--muted);margin-bottom:5px;font-weight:600}
+.form-field input,.form-field select{width:100%;padding:11px 12px;border:1.5px solid var(--border);border-radius:12px;background:#fff;font-size:0.92rem;color:var(--text);transition:border-color .15s ease,box-shadow .15s ease}
+.form-field input:focus,.form-field select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(109,76,255,.14)}
 
-.btn{border:none;border-radius:10px;padding:11px 16px;font-size:0.86rem;font-weight:700;cursor:pointer;background:var(--primary);color:#fff}
+.btn{border:none;border-radius:12px;padding:11px 18px;font-size:0.86rem;font-weight:700;cursor:pointer;background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(109,76,255,.25);transition:transform .05s ease}
 .btn:active{transform:scale(0.97)}
-.btn.ghost{background:transparent;color:var(--primary);border:2px solid var(--primary)}
-.btn.warn{background:var(--danger)}
-.btn.success{background:var(--success)}
-.btn-sm{padding:7px 13px;font-size:0.78rem}
+.btn.ghost{background:transparent;color:var(--primary);border:1.5px solid var(--primary);box-shadow:none}
+.btn.warn{background:#fdecec;color:var(--danger);box-shadow:none}
+.btn.success{background:var(--success);box-shadow:0 2px 8px rgba(15,157,88,.25)}
+.btn-sm{padding:8px 14px;font-size:0.78rem}
 .btn-block{width:100%}
 
-.calendar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
-.calendar-header strong{font-size:1rem;flex:1;text-align:center}
-.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.cal-hdr{text-align:center;font-size:0.66rem;color:var(--muted);font-weight:800;text-transform:uppercase;padding:4px 0}
-.cal-cell{background:#fbfaff;border:1px solid var(--border);border-radius:9px;min-height:54px;padding:4px;cursor:pointer;overflow:hidden}
-.cal-cell.we{background:var(--primary-light)}
-.cal-cell.today{border:2px solid var(--primary)}
-.cal-day{font-weight:800;font-size:0.8rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{flex:1;min-width:72px;padding:10px 6px;border:1.5px solid var(--border);background:#fff;border-radius:12px;font-size:0.82rem;font-weight:600;color:var(--muted);cursor:pointer;text-align:center;transition:all .12s ease}
+.chip.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary-dark);font-weight:700}
+
+.calendar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+.calendar-header strong{font-size:1rem;flex:1;text-align:center;font-weight:800}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-hdr{text-align:center;font-size:0.64rem;color:var(--muted);font-weight:800;text-transform:uppercase;padding:4px 0;letter-spacing:.5px}
+.cal-cell{background:#fbfbff;border:1.5px solid var(--border);border-radius:12px;min-height:58px;padding:5px;cursor:pointer;overflow:hidden;transition:border-color .12s ease}
+.cal-cell:hover{border-color:var(--primary)}
+.cal-cell.we{background:#f5f3ff}
+.cal-cell.today{border-color:var(--primary);background:var(--primary-light)}
+.cal-day{font-weight:700;font-size:0.8rem}
 .cal-info{font-size:0.6rem;color:var(--muted);line-height:1.35;margin-top:2px}
 .cal-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:2px;vertical-align:1px}
 
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);box-shadow:0 -2px 10px rgba(50,30,140,0.08);z-index:100;padding:7px 4px calc(7px + env(safe-area-inset-bottom));display:flex}
-.nav-item{flex:1;text-align:center;padding:5px 0;cursor:pointer;border-radius:12px}
-.nav-item.active{background:var(--primary-light)}
-.nav-icon{font-size:1.35rem;display:block;line-height:1.2}
-.nav-label{font-size:0.66rem;color:var(--muted);font-weight:700}
-.nav-item.active .nav-label{color:var(--primary)}
+.bottom-nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;right:10px;max-width:740px;margin:0 auto;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:20px;box-shadow:0 10px 30px rgba(30,27,75,.14);z-index:100;padding:8px;display:flex}
+.nav-item{flex:1;text-align:center;padding:7px 0 5px;cursor:pointer;border-radius:14px;color:var(--muted);transition:background .12s ease,color .12s ease}
+.nav-item.active{background:var(--primary-light);color:var(--primary-dark)}
+.nav-icon{width:22px;height:22px;display:block;margin:0 auto 3px}
+.nav-label{font-size:0.62rem;font-weight:700;letter-spacing:.2px;display:block}
 
-.modal-bg{position:fixed;inset:0;background:rgba(20,15,50,0.55);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
+.modal-bg{position:fixed;inset:0;background:rgba(20,15,50,0.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
 .modal-bg.show{display:flex}
-.modal{background:#fff;border-radius:18px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;padding:20px}
-.modal h3{margin-bottom:14px;font-size:1.05rem;color:var(--primary)}
-.modal-actions{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:8px}
+.modal{background:#fff;border-radius:22px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 24px 60px rgba(20,15,50,.3)}
+.modal h3{margin-bottom:16px;font-size:1.05rem;color:var(--text);font-weight:800}
+.modal-actions{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:8px}
+@media (max-width:520px){
+ .modal-bg{align-items:flex-end;padding:0}
+ .modal{max-width:100%;border-radius:22px 22px 0 0;max-height:92vh;padding:14px 18px calc(22px + env(safe-area-inset-bottom))}
+ .modal::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 14px}
+}
 
-.hint{font-size:0.74rem;color:var(--muted);margin-top:9px;line-height:1.5}
-.notification{position:fixed;top:14px;left:50%;margin-left:-110px;width:220px;background:var(--success);color:#fff;padding:12px 16px;border-radius:12px;font-size:0.84rem;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity 0.25s;z-index:300}
+.hint{font-size:0.74rem;color:var(--muted);margin-top:9px;line-height:1.55}
+.notification{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:12px 20px;border-radius:14px;font-size:0.84rem;font-weight:600;text-align:center;opacity:0;pointer-events:none;transition:opacity 0.25s;z-index:300;box-shadow:0 8px 24px rgba(20,15,50,.25);max-width:90vw}
 .notification.show{opacity:1}
 
 #printArea{display:none}
@@ -139,6 +157,7 @@ section.active{display:block}
  <section id="s-dag" class="active">
   <div class="stats-grid" id="dashboardStats"></div>
   <div class="card">
+   <h2>Timer</h2>
    <div id="timerDisplay" class="timer-display">00:00</div>
    <div id="timerStatus" class="timer-status">Niet gestart</div>
    <div class="timer-buttons">
@@ -149,13 +168,14 @@ section.active{display:block}
    <div class="timer-hint">Pauzetijd wordt automatisch afgetrokken. De klok loopt door als je de app sluit of ververst.</div>
   </div>
   <div class="card">
+   <h2>Vandaag</h2>
    <div id="dayDetailHeader" style="margin-bottom:10px"></div>
-   <div style="overflow-x:auto"><table class="data-table" id="dayDetailTable"></table></div>
+   <div class="table-scroll"><table class="data-table" id="dayDetailTable"></table></div>
    <div style="margin-top:12px"><button class="btn ghost btn-sm" onclick="APP.openEdit(todayIso())">&#9998; Vandaag bewerken</button></div>
   </div>
   <div class="card">
    <h2>Deze week</h2>
-   <table class="data-table" id="miniWeekTable"></table>
+   <div class="table-scroll"><table class="data-table" id="miniWeekTable"></table></div>
   </div>
  </section>
 
@@ -167,7 +187,7 @@ section.active{display:block}
     <button class="btn btn-sm ghost" onclick="APP.kalNav(1)">&#9654;</button>
    </div>
    <div class="calendar-grid" id="calGrid"></div>
-   <div class="hint">Tik op een dag om te bewerken. Kleuren: paars=werken, blauw=vakantie, oranje=ADV, roze=ziekte, groen=feestdag, rood=niet geregistreerd.</div>
+   <div class="hint">Tik op een dag om te bewerken. Kleuren: paars=werken, blauw=vakantie, oranje=ADV, roze=ziekte, groen=feestdag, rood=niet geregistreerd. 🚲/🚗 = geregistreerd vervoer.</div>
   </div>
  </section>
 
@@ -175,26 +195,26 @@ section.active{display:block}
   <div class="card">
    <h2>Weekdetails</h2>
    <div class="form-row" style="align-items:center">
-    <div class="form-field"><label>Datum in de week</label><input type="date" id="wkDate" onchange="APP.renderWeekFull()"></div>
+    <div class="form-field"><label>Datum in de week</label><input type="date" id="wkDate" onchange="APP.render_weekVol()"></div>
     <button class="btn btn-sm ghost" onclick="APP.wkNow()">Deze week</button>
    </div>
-   <div style="overflow-x:auto"><table class="data-table" id="weekFullTable"></table></div>
+   <div class="table-scroll"><table class="data-table" id="weekFullTable"></table></div>
   </div>
   <div class="card">
    <h2>Maandoverzicht</h2>
    <div class="form-row" style="align-items:center">
-    <div class="form-field"><label>Maand</label><input type="month" id="mnInput" onchange="APP.renderMonth()"></div>
+    <div class="form-field"><label>Maand</label><input type="month" id="mnInput" onchange="APP.render_maand()"></div>
     <button class="btn btn-sm ghost" onclick="APP.mnNow()">Deze maand</button>
    </div>
-   <div style="overflow-x:auto"><table class="data-table" id="monthTable"></table></div>
+   <div class="table-scroll"><table class="data-table" id="monthTable"></table></div>
   </div>
   <div class="card">
    <h2>Jaaroverzicht</h2>
    <div class="form-row" style="align-items:center">
-    <div class="form-field"><label>Jaar</label><input type="number" id="yrInput" min="2020" max="2100" onchange="APP.renderYear()"></div>
+    <div class="form-field"><label>Jaar</label><input type="number" id="yrInput" min="2020" max="2100" onchange="APP.render_jaar()"></div>
     <button class="btn btn-sm" onclick="APP.csvExport()">CSV-export</button>
    </div>
-   <div style="overflow-x:auto"><table class="data-table" id="yearTable"></table></div>
+   <div class="table-scroll"><table class="data-table" id="yearTable"></table></div>
   </div>
  </section>
 
@@ -202,16 +222,19 @@ section.active{display:block}
   <div class="card">
    <h2>Vervoer per maand</h2>
    <div class="form-row" style="align-items:center">
-    <div class="form-field"><label>Maand</label><input type="month" id="vtMonth" onchange="APP.loadVT()"></div>
+    <div class="form-field"><label>Maand</label><input type="month" id="vtMonth" onchange="APP.render_vervoer()"></div>
     <button class="btn btn-sm ghost" onclick="APP.vtNow()">Deze maand</button>
    </div>
-   <div class="form-row">
-    <div class="form-field"><label>Dagen met de fiets</label><input type="number" id="vtBike" min="0" max="31"></div>
-    <div class="form-field"><label>Dagen met de auto</label><input type="number" id="vtCar" min="0" max="31"></div>
-   </div>
-   <div class="form-field" style="margin-bottom:12px"><label>Opmerking (optioneel)</label><input type="text" id="vtNote" maxlength="120"></div>
+   <div id="vtSummary"></div>
+   <div id="vtLegacy"></div>
+   <div class="table-scroll" id="vtDaysWrap" style="margin-top:12px"><table class="data-table" id="vtDaysTable"></table></div>
+   <div class="hint">Vervoer registreer je per dag samen met je uren: open een dag via de kalender of "Vandaag bewerken" en kies 🚲 Fiets of 🚗 Auto. De totalen en de lijst hierboven worden automatisch berekend.</div>
+  </div>
+  <div class="card">
+   <h2>Aangifte</h2>
+   <div class="form-field" style="margin-bottom:12px"><label>Opmerking (optioneel, verschijnt op de aangifte)</label><input type="text" id="vtNote" maxlength="120"></div>
    <div style="display:flex;gap:10px">
-    <button class="btn success" style="flex:1" onclick="APP.saveVT()">Opslaan</button>
+    <button class="btn success" style="flex:1" onclick="APP.saveVT()">Opmerking opslaan</button>
     <button class="btn" onclick="APP.printVT()">&#128424; PDF</button>
    </div>
   </div>
@@ -221,7 +244,7 @@ section.active{display:block}
   <div class="card">
    <h2>Belgische feestdagen</h2>
    <div class="form-row" style="align-items:center">
-    <div class="form-field"><label>Jaar</label><input type="number" id="fedYear" min="2020" max="2100" onchange="APP.renderFed()"></div>
+    <div class="form-field"><label>Jaar</label><input type="number" id="fedYear" min="2020" max="2100" onchange="APP.render_feestdagen()"></div>
    </div>
    <div style="overflow-x:auto"><table class="data-table" id="fedTable"></table></div>
    <div class="hint">Vul een vervangdatum in als je bedrijf een feestdag verschuift. De wettelijke datum wordt dan een gewone werkdag (doel 8u) en de vervangdatum een vrije dag.</div>
@@ -243,7 +266,7 @@ section.active{display:block}
    </div>
    <div class="form-field" style="margin-bottom:12px"><label>ADV startsaldo (uren)</label><input type="number" id="stAdvStart" step="0.5" min="0"></div>
    <button class="btn success btn-block" onclick="APP.saveSettings()">Instellingen opslaan</button>
-   <div class="hint">ADV-opbouw (+8u standaard = 1 dag/maand) wordt automatisch bijgeschreven vanaf de begindatum. Een ADV-dag boekt 8u van het ADV-saldo en heeft geen effect op het weeksaldo.</div>
+   <div class="hint">ADV-opbouw (+8u standaard = 1 dag/maand) wordt elke dag naar rato bijgeschreven vanaf de begindatum. Een ADV-dag boekt 8u van het ADV-saldo; een halve ADV-dag heeft een dagdoel van 4u.</div>
   </div>
   <div class="card">
    <h2>Back-up</h2>
@@ -267,36 +290,46 @@ section.active{display:block}
 </main>
 
 <nav class="bottom-nav">
- <div class="nav-item active" id="nav-dag" onclick="APP.tab('dag')"><span class="nav-icon">&#9201;</span><span class="nav-label">Vandaag</span></div>
- <div class="nav-item" id="nav-kal" onclick="APP.tab('kal')"><span class="nav-icon">&#128197;</span><span class="nav-label">Kalender</span></div>
- <div class="nav-item" id="nav-over" onclick="APP.tab('over')"><span class="nav-icon">&#128200;</span><span class="nav-label">Overzicht</span></div>
- <div class="nav-item" id="nav-ver" onclick="APP.tab('ver')"><span class="nav-icon">&#128690;</span><span class="nav-label">Vervoer</span></div>
- <div class="nav-item" id="nav-meer" onclick="APP.tab('meer')"><span class="nav-icon">&#9881;</span><span class="nav-label">Meer</span></div>
+ <div class="nav-item active" id="nav-dag" onclick="APP.tab('dag')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="nav-label">Vandaag</span></div>
+ <div class="nav-item" id="nav-kal" onclick="APP.tab('kal')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="nav-label">Kalender</span></div>
+ <div class="nav-item" id="nav-over" onclick="APP.tab('over')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></svg><span class="nav-label">Overzicht</span></div>
+ <div class="nav-item" id="nav-ver" onclick="APP.tab('ver')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg><span class="nav-label">Vervoer</span></div>
+ <div class="nav-item" id="nav-meer" onclick="APP.tab('meer')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="nav-label">Meer</span></div>
 </nav>
 
 <div class="modal-bg" id="editModalBg" onclick="if(event.target.id==='editModalBg')APP.closeEdit()">
  <div class="modal">
   <h3 id="editTitle">Dag bewerken</h3>
-  <div class="form-field" style="margin-bottom:10px"><label>Datum</label><input type="date" id="editDate" onchange="APP.updateEditHint()"></div>
-  <div class="form-field" style="margin-bottom:4px">
+  <div class="form-field" style="margin-bottom:12px"><label>Datum</label><input type="date" id="editDate" onchange="APP.updateEditHint()"></div>
+  <div class="form-field" style="margin-bottom:12px">
    <label>Type dag</label>
-   <select id="editType" onchange="APP.updateEditHint()">
-    <option value="werk">Werken</option>
-    <option value="vak">Vakantie</option>
-    <option value="adv">ADV-dag</option>
-    <option value="ziek">Ziekte</option>
-    <option value="feest">Feestdag (vrij)</option>
-   </select>
+   <input type="hidden" id="editType" value="werk">
+   <div class="chips">
+    <button type="button" class="chip active" id="chipTypeWerk" onclick="APP.setDagType('werk')">Werken</button>
+    <button type="button" class="chip" id="chipTypeVak" onclick="APP.setDagType('vak')">Vakantie</button>
+    <button type="button" class="chip" id="chipTypeAdv" onclick="APP.setDagType('adv')">ADV</button>
+    <button type="button" class="chip" id="chipTypeZiek" onclick="APP.setDagType('ziek')">Ziekte</button>
+    <button type="button" class="chip" id="chipTypeFeest" onclick="APP.setDagType('feest')">Feest</button>
+   </div>
   </div>
-  <div class="form-row" id="editHalfRow" style="display:none;margin-bottom:4px">
+  <div class="form-row" id="editHalfRow" style="display:none;margin-bottom:10px">
    <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:600;cursor:pointer">
     <input type="checkbox" id="editHalf" onchange="APP.updateEditHint()" style="width:auto"> Halve dag (4u)
    </label>
   </div>
-  <div id="editHint" class="hint" style="margin-bottom:10px"></div>
+  <div class="form-field" id="editVervoerRow" style="margin-bottom:12px">
+   <label>Vervoer (optioneel)</label>
+   <input type="hidden" id="editVervoer" value="">
+   <div class="chips">
+    <button type="button" class="chip active" id="chipVervoerGeen" onclick="APP.setVervoer('')">—</button>
+    <button type="button" class="chip" id="chipVervoerFiets" onclick="APP.setVervoer('fiets')">🚲 Fiets</button>
+    <button type="button" class="chip" id="chipVervoerAuto" onclick="APP.setVervoer('auto')">🚗 Auto</button>
+   </div>
+  </div>
+  <div id="editHint" class="hint" style="margin-bottom:12px"></div>
   <div class="form-row">
-   <div class="form-field"><label>Begin</label><input type="time" id="editStart"></div>
-   <div class="form-field"><label>Einde</label><input type="time" id="editEnd"></div>
+   <div class="form-field"><label>Begin</label><input type="time" id="editStart" onchange="APP.updateEditHint()"></div>
+   <div class="form-field"><label>Einde</label><input type="time" id="editEnd" onchange="APP.updateEditHint()"></div>
   </div>
   <div class="form-row">
    <div class="form-field"><label>Pauze (min)</label><input type="number" id="editBreak" min="0" max="480" value="0"></div>
@@ -354,6 +387,8 @@ var DG = ["zo","ma","di","wo","do","vr","za"];
 var TL = { werk:"Werken", vak:"Vakantie", adv:"ADV", ziek:"Ziekte", feest:"Feestdag", miss:"Ontbreekt", verw:"Verwacht", vrij:"Vrij" };
 var BG = { werk:"bg-werk", vak:"bg-vak", adv:"bg-adv", ziek:"bg-ziek", feest:"bg-feest", miss:"bg-miss", verw:"bg-verw", vrij:"bg-vrij" };
 var KLEUR = { werk:"#6d4aff", vak:"#2e9bd6", adv:"#e07b39", ziek:"#c158c9", feest:"#1a9e8f", miss:"#d64545", verw:"#b3b0c8", vrij:"#b3b0c8" };
+function vtIco(r){ return r && r.v === "fiets" ? "🚲" : r && r.v === "auto" ? "🚗" : ""; }
+function vtLbl(r){ return r && r.v === "fiets" ? "🚲 Fiets" : r && r.v === "auto" ? "🚗 Auto" : "—"; }
 
 var DEF = { name:"", start:todayIso(), dayHrs:8, weekHrs:40, vacDays:20, vacExtra:0, advPM:8, advStart:0 };
 
@@ -445,7 +480,10 @@ function feestMap(y){
  feestCache[y] = map;
  return map;
 }
-function isFeest(s){ return feestMap(fromIso(s).getFullYear())[s] || null; }
+function isFeest(s){
+ var y = fromIso(s).getFullYear();
+ return feestMap(y)[s] || feestMap(y - 1)[s] || feestMap(y + 1)[s] || null;
+}
 
 /* ---------- daginfo met cache ---------- */
 APP.dagInfo = function(s){
@@ -460,9 +498,13 @@ APP.dagInfo = function(s){
  var doel = hf;
  if(type === "werk" || type === "miss" || type === "verw"){ doel = APP.set.dayHrs * 60; }
  var gw = 0;
- if(rec && rec.start && rec.end){ gw = Math.max(0, toMin(rec.end) - toMin(rec.start) - (rec.brk || 0)); }
+ if(rec && rec.start && rec.end){
+  var stMin = toMin(rec.start), enMin = toMin(rec.end);
+  if(enMin < stMin){ enMin += 1440; }
+  gw = Math.max(0, enMin - stMin - (rec.brk || 0));
+ }
  var saldo = gw - doel;
- if(fs && rec && rec.type === "werk"){ saldo = gw; }
+ if(fs && rec && rec.type === "werk"){ doel = 0; saldo = gw; }
  var info = { type:type, rec:rec, gw:gw, doel:doel, saldo:saldo, fs:fs, hf:hf };
  dagCache[s] = info;
  return info;
@@ -487,26 +529,34 @@ APP.saldoTot = function(){
  }
  return Math.round(t);
 };
-var advCache = { versie:-1, maand:"", resultaat:null };
+var advCache = { versie:-1, dag:"", resultaat:null };
 var vakCache = { versie:-1, total:0, perJaar:{} };
 
 APP.advInfo = function(){
  var nu = new Date();
- var maandKey = nu.getFullYear() + "-" + pad(nu.getMonth() + 1);
- if(advCache.versie === dataVersie && advCache.maand === maandKey && advCache.resultaat){ return advCache.resultaat; }
+ var dagKey = todayIso();
+ if(advCache.versie === dataVersie && advCache.dag === dagKey && advCache.resultaat){ return advCache.resultaat; }
  var st = fromIso(APP.set.start);
- var cur = new Date(st.getFullYear(), st.getMonth(), 1);
- var nm = new Date(nu.getFullYear(), nu.getMonth(), 1);
- var m = 0;
- while(cur <= nm){ m++; cur.setMonth(cur.getMonth()+1); }
- var verdiend = m * APP.set.advPM * 60 + APP.set.advStart * 60;
+ var verdiend = APP.set.advStart * 60;
+ if(st <= nu){
+  var cur = new Date(st.getFullYear(), st.getMonth(), 1);
+  var nm = new Date(nu.getFullYear(), nu.getMonth(), 1);
+  while(cur <= nm){
+   var dim = new Date(cur.getFullYear(), cur.getMonth() + 1, 0).getDate();
+   var eerste = (cur.getFullYear() === st.getFullYear() && cur.getMonth() === st.getMonth()) ? st.getDate() : 1;
+   var laatste = (cur.getFullYear() === nu.getFullYear() && cur.getMonth() === nu.getMonth()) ? nu.getDate() : dim;
+   if(laatste >= eerste){ verdiend += (laatste - eerste + 1) / dim * APP.set.advPM * 60; }
+   cur.setMonth(cur.getMonth() + 1);
+  }
+ }
+ verdiend = Math.round(verdiend);
  var genomen = 0, k, r2;
  for(k in APP.days){
   r2 = APP.days[k];
   if(r2.type === "adv"){ genomen += (r2.half ? Math.round(APP.set.dayHrs * 30) : APP.set.dayHrs * 60); }
  }
  var saldo = verdiend - genomen;
- advCache = { versie:dataVersie, maand:maandKey, resultaat:{ saldo:saldo, dagen:saldo / (APP.set.dayHrs * 60) } };
+ advCache = { versie:dataVersie, dag:dagKey, resultaat:{ saldo:saldo, dagen:saldo / (APP.set.dayHrs * 60) } };
  return advCache.resultaat;
 };
 APP.vakInfo = function(y){
@@ -568,7 +618,8 @@ APP.klokStart = function(){
  if(r && r.type !== "werk" && !confirm("Vandaag staat op '" + TL[r.type] + "'. Omzetten naar werken?")){ return; }
  var st = new Date().toTimeString().slice(0,5);
  APP.days[s] = { date:s, type:"werk", start:(r && r.start) || st, end:"", brk:(r && r.brk) || 0, note:(r && r.note) || "" };
- APP.clock = { started:Date.now(), day:s, pausedAt:null, brkBase:(r && r.brk) || 0 };
+ if(r && r.v){ APP.days[s].v = r.v; }
+ APP.clock = { started:Date.now(), day:s, pausedAt:null, brkBase:(r && r.brk ? r.brk * 60000 : 0) };
  saveStorage(); APP.tick(); APP.render_dashboard();
  startTick();
  showNotify("Timer gestart om " + st);
@@ -593,13 +644,12 @@ APP.klokStop = function(){
  r.type = "werk";
  r.end = n.toTimeString().slice(0,5);
  if(!r.start){ r.start = new Date(APP.clock.started).toTimeString().slice(0,5); }
- if(toMin(r.end) < toMin(r.start)){ r.end = pad(Math.floor(toMin(r.end)/60) + 24) + ":" + pad(toMin(r.end)%60); }
  r.brk = Math.round(brk / 60000);
  APP.days[s] = r;
  APP.clock = null;
  stopTick();
  saveStorage(); APP.tick(); APP.render_dashboard();
- showNotify("Gestopt om " + r.end + " \u00b7 " + hm(toMin(r.end) - toMin(r.start) - r.brk) + " gewerkt");
+ showNotify("Gestopt om " + r.end + " \u00b7 " + hm(APP.dagInfo(s).gw) + " gewerkt");
 };
 
 /* Tick: alleen de timer bijwerken, geen renders */
@@ -627,14 +677,19 @@ APP.tick = function(){
 /* ---------- renders ---------- */
 APP.render_dashboard = function(){
  var y = new Date().getFullYear();
+ $("userNameDisplay").textContent = APP.set.name || "";
+ $("userNameDisplay").style.display = APP.set.name ? "" : "none";
  var ov = APP.saldoTot(), ad = APP.advInfo(), vk = APP.vakInfo(y);
  var h = "";
  h += '<div class="stat-tile ' + (ov > 0 ? "positive" : ov < 0 ? "negative" : "") + '">' +
-      '<div class="label">Overuren totaal</div><div class="value">' + sg(ov) + '</div>' +
+      '<div class="stat-top"><span class="label">Overuren totaal</span><span class="stat-ico">⏱️</span></div>' +
+      '<div class="value">' + sg(ov) + '</div>' +
       '<div class="hint">sinds ' + nlDate(APP.set.start) + '</div></div>';
- h += '<div class="stat-tile"><div class="label">ADV-saldo</div><div class="value">' + hm(ad.saldo) + '</div>' +
+ h += '<div class="stat-tile"><div class="stat-top"><span class="label">ADV-saldo</span><span class="stat-ico">🏖️</span></div>' +
+      '<div class="value">' + hm(ad.saldo) + '</div>' +
       '<div class="hint">\u2248 ' + (Math.round(ad.dagen * 10) / 10) + ' dagen</div></div>';
- h += '<div class="stat-tile"><div class="label">Vakantie ' + y + '</div><div class="value">' + vk.left +
+ h += '<div class="stat-tile"><div class="stat-top"><span class="label">Vakantie ' + y + '</span><span class="stat-ico">🌴</span></div>' +
+      '<div class="value">' + vk.left +
       '<span style="font-size:0.95rem;color:var(--muted)">/' + vk.total + '</span></div>' +
       '<div class="hint">dagen resterend</div></div>';
 
@@ -647,10 +702,11 @@ APP.render_dashboard = function(){
   ds = iso(cd);
   if(ds > todayIso()){ continue; }
   inf = APP.dagInfo(ds);
-  if(inf.type !== "adv"){ ws += inf.saldo; }
+  ws += inf.saldo;
  }
  h += '<div class="stat-tile ' + (ws > 0 ? "positive" : ws < 0 ? "negative" : "") + '">' +
-      '<div class="label">Weeksaldo</div><div class="value">' + sg(ws) + '</div>' +
+      '<div class="stat-top"><span class="label">Weeksaldo</span><span class="stat-ico">📊</span></div>' +
+      '<div class="value">' + sg(ws) + '</div>' +
       '<div class="hint">deze week t/m vandaag</div></div>';
  $("dashboardStats").innerHTML = h;
 
@@ -660,26 +716,29 @@ APP.render_dashboard = function(){
  var hdr = '<span class="badge ' + BG[inf.type] + '">' + TL[inf.type] + '</span> ' +
            DG[dt.getDay()] + " " + nlDate(s);
  if(inf.fs){ hdr += " <span class='badge bg-feest'>" + esc(inf.fs.naam) + "</span>"; }
+ if(r && r.v){ hdr += " <span class='badge bg-vervoer'>" + vtLbl(r) + "</span>"; }
  if(inf.type === "miss"){ hdr += "<div class='hint' style='color:var(--danger)'>\u26a0 Deze werkdag is nog niet ingevuld en telt als tekort.</div>"; }
  if(r && r.note){ hdr += "<div class='hint'>\u270E " + esc(r.note) + "</div>"; }
  $("dayDetailHeader").innerHTML = hdr;
 
- var tb = "<tr><th>Begin</th><th>Einde</th><th>Pauze</th><th>Gewerkt</th><th>Doel</th><th>Saldo</th></tr>" +
+ var tb = "<tr><th>Begin</th><th>Einde</th><th>Pauze</th><th>Vervoer</th><th>Gewerkt</th><th>Doel</th><th>Saldo</th></tr>" +
   "<tr><td>" + ((r && r.start) || "\u2014") + "</td>" +
   "<td>" + ((r && r.end) || "\u2014") + "</td>" +
   "<td>" + (r ? (r.brk || 0) + " min" : "\u2014") + "</td>" +
+  "<td>" + vtLbl(r) + "</td>" +
   "<td>" + hm(inf.gw) + "</td>" +
   "<td>" + (inf.doel ? hm(inf.doel) : "\u2014") + "</td>" +
   "<td class='" + (inf.saldo > 0 ? "pos" : inf.saldo < 0 ? "neg" : "neu") + "'>" + sg(inf.saldo) + "</td></tr>";
  $("dayDetailTable").innerHTML = tb;
 
  /* mini week */
- var mw = "<tr><th>Dag</th><th>Type</th><th>Gewerkt</th><th>Saldo</th></tr>";
+ var mw = "<tr><th>Dag</th><th>Type</th><th>Vervoer</th><th>Gewerkt</th><th>Saldo</th></tr>";
  for(i = 0; i < 7; i++){
   cd = new Date(mon); cd.setDate(mon.getDate() + i);
   ds = iso(cd); inf = APP.dagInfo(ds);
   mw += "<tr><td>" + DG[cd.getDay()] + " " + ds.slice(8,10) + "/" + ds.slice(5,7) + "</td>" +
    "<td><span class='badge " + BG[inf.type] + "' style='font-size:0.62rem;padding:2px 6px'>" + TL[inf.type] + "</span></td>" +
+   "<td>" + (vtIco(inf.rec) || "\u2014") + "</td>" +
    "<td>" + (inf.gw ? hm(inf.gw) : "\u2014") + "</td>" +
    "<td class='" + (inf.saldo > 0 ? "pos" : inf.saldo < 0 ? "neg" : "neu") + "'>" +
    ((inf.gw || inf.doel) ? sg(inf.saldo) : "\u2014") + "</td></tr>";
@@ -712,6 +771,7 @@ APP.render_kalender = function(){
   if(inf.gw){ sub = hm(inf.gw) + "u"; }
   else if(inf.type === "feest"){ sub = "feest"; }
   else if(inf.type === "miss"){ sub = "mist"; }
+  if(vtIco(inf.rec)){ sub = (sub ? sub + " " : "") + vtIco(inf.rec); }
   kl = KLEUR[inf.type];
   h += '<div class="cal-cell' + (dt.getDay() >= 6 ? " we" : "") + (ds === ti ? " today" : "") +
        '" onclick="APP.openEdit(\'' + ds + '\')">' +
@@ -728,18 +788,29 @@ APP.render_kalender = function(){
 
 /* ---------- dag bewerken ---------- */
 APP.editOrig = null;
+var TYPE_CHIPS = { werk:"chipTypeWerk", vak:"chipTypeVak", adv:"chipTypeAdv", ziek:"chipTypeZiek", feest:"chipTypeFeest" };
+var VERVOER_CHIPS = { "":"chipVervoerGeen", fiets:"chipVervoerFiets", auto:"chipVervoerAuto" };
+APP.setDagType = function(t){
+ $("editType").value = t;
+ for(var k in TYPE_CHIPS){ $(TYPE_CHIPS[k]).className = "chip" + (k === t ? " active" : ""); }
+ APP.updateEditHint();
+};
+APP.setVervoer = function(v){
+ $("editVervoer").value = v;
+ for(var k in VERVOER_CHIPS){ $(VERVOER_CHIPS[k]).className = "chip" + (k === v ? " active" : ""); }
+};
 APP.openEdit = function(s){
  var inf = APP.dagInfo(s), r = inf.rec;
  APP.editOrig = r ? s : null;
  $("editTitle").textContent = DG[fromIso(s).getDay()] + " " + nlDate(s);
  $("editDate").value = s;
- $("editType").value = r ? r.type : (isFeest(s) ? "feest" : "werk");
  $("editHalf").checked = !!(r && r.half);
  $("editStart").value = (r && r.start) || "";
  $("editEnd").value = (r && r.end) || "";
  $("editBreak").value = (r ? (r.brk || 0) : 0);
  $("editNote").value = (r && r.note) || "";
- APP.updateEditHint();
+ APP.setVervoer((r && r.v) || "");
+ APP.setDagType(r ? r.type : (isFeest(s) ? "feest" : "werk"));
  $("editModalBg").className = "modal-bg show";
 };
 APP.updateEditHint = function(){
@@ -748,6 +819,7 @@ APP.updateEditHint = function(){
  var t = $("editType").value, hint = "";
  var hfChecked = !!$("editHalf").checked;
  $("editHalfRow").style.display = (t === "vak" || t === "adv") ? "" : "none";
+ $("editVervoerRow").style.display = (t === "werk") ? "" : "none";
  if(fs && t === "feest"){
   hint = "Feestdag: " + fs.naam + (fs.verpl ? " (verplaatst van " + nlDate(fs.wet) + ")" : "") + ". Doel 0u, geen saldoverlies.";
  }else if(t === "adv"){
@@ -757,6 +829,8 @@ APP.updateEditHint = function(){
  }else if(t === "ziek"){
   hint = "Ziektedag: doel 0u, geen saldoverlies.";
  }
+ var stv = $("editStart").value, env = $("editEnd").value;
+ if(stv && env && toMin(env) < toMin(stv)){ hint += (hint ? " " : "") + "Nachtdienst: de eindtijd valt op de volgende dag."; }
  $("editHint").textContent = hint;
 };
 APP.closeEdit = function(){ $("editModalBg").className = "modal-bg"; };
@@ -764,13 +838,14 @@ APP.saveEdit = function(){
  var s = $("editDate").value;
  if(!s){ showNotify("Kies eerst een datum"); return; }
  if(APP.editOrig && APP.editOrig !== s){ delete APP.days[APP.editOrig]; }
- var t = $("editType").value;
+ var t = $("editType").value, v = $("editVervoer").value;
  APP.days[s] = {
   date:s, type:t,
   start:$("editStart").value, end:$("editEnd").value,
   brk:parseInt($("editBreak").value, 10) || 0,
   note:$("editNote").value.trim()
  };
+ if(t === "werk" && (v === "fiets" || v === "auto")){ APP.days[s].v = v; }
  if((t === "vak" || t === "adv") && $("editHalf").checked){ APP.days[s].half = true; }
  saveStorage(); APP.closeEdit(); APP.refreshAll(); showNotify("Dag opgeslagen");
 };
@@ -798,23 +873,24 @@ APP.render_weekVol = function(){
    "<td>" + ((r && r.start) || "\u2014") + "</td>" +
    "<td>" + ((r && r.end) || "\u2014") + "</td>" +
    "<td>" + (r ? (r.brk || 0) + "m" : "\u2014") + "</td>" +
+   "<td>" + vtLbl(r) + "</td>" +
    "<td>" + (inf.gw ? hm(inf.gw) : "\u2014") + "</td>" +
    "<td>" + (inf.doel ? hm(inf.doel) : "\u2014") + "</td>" +
    "<td class='" + (inf.saldo > 0 ? "pos" : inf.saldo < 0 ? "neg" : "neu") + "'>" +
    ((inf.gw || inf.doel) ? sg(inf.saldo) : "\u2014") + "</td></tr>";
   if(ds <= todayIso()){
    tg += inf.gw;
-   if(inf.type !== "adv"){ ts += inf.saldo; }
+   ts += inf.saldo;
    if(inf.doel){ tv += inf.doel; }
   }
  }
  var wkDiff = tg - APP.set.weekHrs * 60;
  $("weekFullTable").innerHTML =
-  "<tr><th>Datum</th><th>Dg</th><th>Type</th><th>Begin</th><th>Einde</th><th>Pauze</th><th>Gewerkt</th><th>Doel</th><th>Saldo</th></tr>" +
+  "<tr><th>Datum</th><th>Dg</th><th>Type</th><th>Begin</th><th>Einde</th><th>Pauze</th><th>Vervoer</th><th>Gewerkt</th><th>Doel</th><th>Saldo</th></tr>" +
   rows +
-  "<tfoot><tr><td colspan='6'>Totaal (t/m vandaag)</td><td>" + hm(tg) + "</td><td>" + hm(tv) + "</td>" +
+  "<tfoot><tr><td colspan='7'>Totaal (t/m vandaag)</td><td>" + hm(tg) + "</td><td>" + hm(tv) + "</td>" +
   "<td class='" + (ts > 0 ? "pos" : ts < 0 ? "neg" : "neu") + "'>" + sg(ts) + "</td></tr>" +
-  "<tr><td colspan='6'>Weekdoel " + APP.set.weekHrs + "u</td><td colspan='3'>" + hm(tg) + " / " + APP.set.weekHrs +
+  "<tr><td colspan='7'>Weekdoel " + APP.set.weekHrs + "u</td><td colspan='3'>" + hm(tg) + " / " + APP.set.weekHrs +
   ":00 \u00b7 <span class='" + (wkDiff >= 0 ? "pos" : "neg") + "'>" + (wkDiff >= 0 ? "+" : "") + hm(wkDiff) + "</span></td></tr></tfoot>";
 };
 
@@ -828,23 +904,27 @@ APP.render_maand = function(){
  if(!v){ APP.mnNow(); return; }
  var p = v.split("-"), y = +p[0], m = +p[1];
  var dim = new Date(y, m, 0).getDate();
- var gw = 0, sd = 0, c = { werk:0, miss:0, vak:0, adv:0, ziek:0, feest:0 };
+ var gw = 0, sd = 0, c = { werk:0, miss:0, vak:0, adv:0, ziek:0, feest:0, fiets:0, auto:0 };
  var dd, ds, inf;
  for(dd = 1; dd <= dim; dd++){
   ds = y + "-" + pad(m) + "-" + pad(dd);
   if(ds > todayIso()){ break; }
   inf = APP.dagInfo(ds);
   gw += inf.gw;
-  if(inf.type !== "adv"){ sd += inf.saldo; }
-  c[inf.type] = (c[inf.type] || 0) + 1;
+  sd += inf.saldo;
+  if(inf.type !== "feest"){ c[inf.type] = (c[inf.type] || 0) + 1; }
+  if(isFeest(ds)){ c.feest++; }
+  if(inf.type === "werk" && inf.rec && inf.rec.v === "fiets"){ c.fiets++; }
+  if(inf.type === "werk" && inf.rec && inf.rec.v === "auto"){ c.auto++; }
  }
  $("monthTable").innerHTML =
-  "<tr><th>Gewerkt</th><th>Saldo</th><th>Werk</th><th>Niet ingevuld</th><th>Vak</th><th>ADV</th><th>Ziek</th><th>Feest</th></tr>" +
+  "<tr><th>Gewerkt</th><th>Saldo</th><th>Werk</th><th>Niet ingevuld</th><th>Vak</th><th>ADV</th><th>Ziek</th><th>Feest</th><th>🚲</th><th>🚗</th></tr>" +
   "<tr><td>" + hm(gw) + "</td>" +
   "<td class='" + (sd > 0 ? "pos" : sd < 0 ? "neg" : "neu") + "'>" + sg(sd) + "</td>" +
   "<td>" + c.werk + "</td>" +
   "<td class='" + (c.miss ? "neg" : "neu") + "'>" + c.miss + "</td>" +
-  "<td>" + c.vak + "</td><td>" + c.adv + "</td><td>" + c.ziek + "</td><td>" + c.feest + "</td></tr>";
+  "<td>" + c.vak + "</td><td>" + c.adv + "</td><td>" + c.ziek + "</td><td>" + c.feest + "</td>" +
+  "<td>" + c.fiets + "</td><td>" + c.auto + "</td></tr>";
 };
 
 APP.render_jaar = function(){
@@ -860,7 +940,7 @@ APP.render_jaar = function(){
    if(ds > todayIso()){ break; }
    inf = APP.dagInfo(ds);
    gw += inf.gw;
-   if(inf.type !== "adv"){ sd += inf.saldo; }
+   sd += inf.saldo;
    if(inf.type === "vak"){ vak++; }
    if(inf.type === "adv"){ adv++; }
    if(inf.type === "ziek"){ ziek++; }
@@ -881,7 +961,7 @@ APP.render_jaar = function(){
 
 APP.csvExport = function(){
  var y = parseInt($("yrInput").value, 10) || new Date().getFullYear();
- var csv = "Datum;Type;Begin;Einde;Pauze_min;Gewerkt_u;Doel_u;Saldo_u;Notitie\r\n";
+ var csv = "Datum;Type;Begin;Einde;Pauze_min;Vervoer;Gewerkt_u;Doel_u;Saldo_u;Notitie\r\n";
  var m, dd, ds, inf;
  for(m = 1; m <= 12; m++){
   var dim = new Date(y, m, 0).getDate();
@@ -893,6 +973,7 @@ APP.csvExport = function(){
     (inf.rec && inf.rec.start) || "",
     (inf.rec && inf.rec.end) || "",
     (inf.rec ? (inf.rec.brk || 0) : ""),
+    csvCell((inf.rec && inf.rec.v) || ""),
     (inf.gw / 60).toFixed(2),
     (inf.doel / 60).toFixed(2),
     (inf.saldo / 60).toFixed(2),
@@ -919,29 +1000,58 @@ APP.vtNow = function(){
  $("vtMonth").value = n.getFullYear() + "-" + pad(n.getMonth() + 1);
  APP.render_vervoer();
 };
+APP.vtMaandTotalen = function(k){
+ var fiets = 0, auto = 0, ds, r;
+ for(ds in APP.days){
+  if(ds.indexOf(k) !== 0){ continue; }
+  r = APP.days[ds];
+  if(r && r.type === "werk"){
+   if(r.v === "fiets"){ fiets++; }
+   else if(r.v === "auto"){ auto++; }
+  }
+ }
+ var leg = APP.vt[k] || {};
+ return { fiets:fiets, auto:auto, legFiets:leg.bike || 0, legAuto:leg.car || 0, note:leg.note || "" };
+};
 APP.render_vervoer = function(){
- var k = APP.vtKey(), t = APP.vt[k] || { bike:0, car:0, note:"" };
- $("vtBike").value = t.bike || 0;
- $("vtCar").value = t.car || 0;
- $("vtNote").value = t.note || "";
+ var k = APP.vtKey(), t = APP.vtMaandTotalen(k), ds, r, rows = "", n = 0;
+ var h = '<div class="stats-grid">' +
+  '<div class="stat-tile"><div class="stat-top"><span class="label">🚲 Fiets</span></div>' +
+  '<div class="value">' + (t.fiets + t.legFiets) + '</div><div class="hint">dagen deze maand</div></div>' +
+  '<div class="stat-tile"><div class="stat-top"><span class="label">🚗 Auto</span></div>' +
+  '<div class="value">' + (t.auto + t.legAuto) + '</div><div class="hint">dagen deze maand</div></div></div>';
+ $("vtSummary").innerHTML = h;
+ $("vtLegacy").innerHTML = (t.legFiets || t.legAuto) ?
+  '<div class="hint">Inclusief ' + t.legFiets + " fiets- en " + t.legAuto + " auto-dagen die handmatig waren ingevoerd in de oude versie.</div>" : "";
+ var keys = [];
+ for(ds in APP.days){ if(ds.indexOf(k) === 0 && APP.days[ds] && vtIco(APP.days[ds])){ keys.push(ds); } }
+ keys.sort();
+ for(var i = 0; i < keys.length; i++){
+  ds = keys[i]; r = APP.days[ds]; n++;
+  rows += "<tr><td>" + nlDate(ds) + "</td><td>" + DG[fromIso(ds).getDay()] + "</td><td>" + vtLbl(r) + "</td></tr>";
+ }
+ $("vtDaysWrap").style.display = n ? "" : "none";
+ $("vtDaysTable").innerHTML = n ? "<tr><th>Datum</th><th>Dag</th><th>Vervoer</th></tr>" + rows : "";
+ $("vtNote").value = t.note;
 };
 APP.saveVT = function(){
- var k = APP.vtKey();
+ var k = APP.vtKey(), bestaand = APP.vt[k] || {};
  APP.vt[k] = {
-  bike:parseInt($("vtBike").value, 10) || 0,
-  car:parseInt($("vtCar").value, 10) || 0,
+  bike:bestaand.bike || 0,
+  car:bestaand.car || 0,
   note:$("vtNote").value.trim()
  };
- saveStorage(); showNotify("Vervoer opgeslagen");
+ saveStorage(); APP.render_vervoer(); showNotify("Opmerking opgeslagen");
 };
 APP.printVT = function(){
  var k = APP.vtKey(), p = k.split("-"), y = +p[0], m = +p[1];
- var t = APP.vt[k] || { bike:0, car:0, note:"" };
+ var t = APP.vtMaandTotalen(k);
  var h = "<h1>Maandelijkse vervoersaangifte</h1>" +
   "<p>" + MAAN[m - 1] + " " + y + (APP.set.name ? " \u2014 " + esc(APP.set.name) : "") + "</p>" +
   "<table><tr><th>Vervoermiddel</th><th>Aantal dagen</th></tr>" +
-  "<tr><td>Fiets</td><td>" + (t.bike || 0) + "</td></tr>" +
-  "<tr><td>Auto</td><td>" + (t.car || 0) + "</td></tr></table>";
+  "<tr><td>Fiets</td><td>" + (t.fiets + t.legFiets) + "</td></tr>" +
+  "<tr><td>Auto</td><td>" + (t.auto + t.legAuto) + "</td></tr></table>";
+ if(t.legFiets || t.legAuto){ h += "<p><small>Waarvan handmatig ingevoerd (oude versie): " + t.legFiets + " fiets, " + t.legAuto + " auto.</small></p>"; }
  if(t.note){ h += "<p>Opmerking: " + esc(t.note) + "</p>"; }
  h += "<div style='margin-top:52px;display:flex;justify-content:space-between;width:68%'>" +
   "<div>Datum: " + new Date().toLocaleDateString("nl-BE") + "</div>" +
@@ -1151,6 +1261,7 @@ function valideerBackup(d){
   if(r.brk !== undefined && (typeof r.brk !== "number" || !isFinite(r.brk) || r.brk < 0 || r.brk > 1440)){ throw new Error("ongeldige pauze op " + k); }
   if(r.note !== undefined && typeof r.note !== "string"){ throw new Error("ongeldige notitie op " + k); }
   if(r.half !== undefined && typeof r.half !== "boolean"){ throw new Error("ongeldige halve dag-vlag op " + k); }
+  if(r.v !== undefined && r.v !== "fiets" && r.v !== "auto"){ throw new Error("ongeldig vervoer op " + k); }
  }
  if(d.vt !== undefined){
   if(!d.vt || typeof d.vt !== "object" || Array.isArray(d.vt)){ throw new Error("vervoer is geen object"); }

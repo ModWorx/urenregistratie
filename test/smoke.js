@@ -189,5 +189,57 @@ els["stDayHrs"].value = "";
 APP.saveSettings();
 check("saveSettings: lege dayHrs valt terug op default 8", APP.set.dayHrs === 8);
 
+/* vervoer per dag */
+APP.days = {}; APP.vt = {}; APP.sh = {};
+APP.set = { name:"", start:todayIso(), dayHrs:8, weekHrs:40, vacDays:20, vacExtra:0, advPM:8, advStart:0 };
+APP.days[vandaag] = { date:vandaag, type:"werk", start:"09:00", end:"17:00", brk:30, note:"", v:"fiets" };
+APP.days["2025-07-02"] = { date:"2025-07-02", type:"werk", start:"09:00", end:"17:00", brk:0, note:"", v:"auto" };
+APP.days["2025-07-03"] = { date:"2025-07-03", type:"vak", start:"", end:"", brk:0, note:"", v:"fiets" };
+saveStorage();
+const vtNu = APP.vtMaandTotalen(vandaag.slice(0, 7));
+check("vervoer: fiets-dag geteld in huidige maand", vtNu.fiets === 1);
+check("vervoer: geen auto in huidige maand", vtNu.auto === 0);
+const vtJul = APP.vtMaandTotalen("2025-07");
+check("vervoer: auto-dag geteld in juli", vtJul.auto === 1);
+check("vervoer: fiets op vakantiedag telt niet", vtJul.fiets === 0);
+APP.vt["2025-07"] = { bike:3, car:2, note:"oud" };
+const vtLeg = APP.vtMaandTotalen("2025-07");
+check("vervoer: legacy handmatige aantallen behouden", vtLeg.legFiets === 3 && vtLeg.legAuto === 2 && vtLeg.note === "oud");
+
+let gegooidV = false;
+try{ valideerBackup({ days:{ "2025-07-04":{ date:"2025-07-04", type:"werk", v:"trein" } } }); }catch(e){ gegooidV = true; }
+check("valideerBackup weigert ongeldig vervoer", gegooidV);
+let vOk = true;
+try{ valideerBackup({ days:{ "2025-07-04":{ date:"2025-07-04", type:"werk", v:"fiets" } } }); }catch(e){ vOk = false; }
+check("valideerBackup accepteert fiets", vOk);
+
+/* dag bewerken met vervoer-chips */
+const byId = id => document.getElementById(id);
+byId("editDate").value = "2025-07-05";
+byId("editStart").value = "09:00";
+byId("editEnd").value = "17:30";
+byId("editBreak").value = "30";
+byId("editNote").value = "";
+byId("editHalf").checked = false;
+APP.setDagType("werk");
+APP.setVervoer("auto");
+check("setDagType zet verborgen type-veld", byId("editType").value === "werk");
+check("setDagType markeert actieve chip", byId("chipTypeWerk").className.indexOf("active") >= 0);
+check("setVervoer markeert actieve chip", byId("chipVervoerAuto").className.indexOf("active") >= 0);
+APP.saveEdit();
+check("saveEdit slaat vervoer op bij werk-dag", APP.days["2025-07-05"] && APP.days["2025-07-05"].v === "auto");
+APP.openEdit("2025-07-05");
+check("openEdit herstelt vervoer-keuze", byId("editVervoer").value === "auto");
+APP.setDagType("vak");
+APP.saveEdit();
+check("saveEdit verwijdert vervoer bij niet-werk-dag", !APP.days["2025-07-05"].v);
+
+/* klokStart behoudt vervoer */
+APP.days[vandaag] = { date:vandaag, type:"werk", start:"09:00", end:"", brk:0, note:"", v:"fiets" };
+APP.clock = null;
+APP.klokStart();
+check("klokStart behoudt vervoer", APP.days[vandaag].v === "fiets");
+APP.klokStop();
+
 if(fouten){ console.error(fouten + " test(en) gefaald"); process.exit(1); }
 console.log("Alle rooktests geslaagd");
