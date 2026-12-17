@@ -11,7 +11,7 @@ const m = html.match(/<script>([\s\S]*?)<\/script>/);
 if(!m){ console.error("FAIL: geen <script> gevonden in index.html"); process.exit(1); }
 
 let code = m[1];
-code += "\n;globalThis.__APP=APP;globalThis.__saveStorage=saveStorage;globalThis.__todayIso=todayIso;globalThis.__valideerBackup=valideerBackup;globalThis.__esc=esc;globalThis.__csvCell=csvCell;globalThis.__tickActief=function(){ return !!tickTimer; };globalThis.__iso=iso;";
+code += "\n;globalThis.__APP=APP;globalThis.__saveStorage=saveStorage;globalThis.__todayIso=todayIso;globalThis.__valideerBackup=valideerBackup;globalThis.__esc=esc;globalThis.__csvCell=csvCell;globalThis.__tickActief=function(){ return !!tickTimer; };globalThis.__iso=iso;globalThis.__pasThemaToe=pasThemaToe;";
 
 function el(){
  return { style:{}, className:"", classList:{ add(){}, remove(){} },
@@ -22,7 +22,9 @@ const els = {};
 global.document = {
  getElementById(id){ return els[id] || (els[id] = el()); },
  querySelectorAll(){ return []; },
+ querySelector(){ return null; },
  createElement(){ return el(); },
+ documentElement:{ _a:{}, setAttribute(k,v){ this._a[k]=v; }, getAttribute(k){ return this._a[k] || null; } },
  body:{ appendChild(){}, removeChild(){} }
 };
 global.window = { onerror:null, scrollTo(){}, print(){} };
@@ -285,6 +287,53 @@ els["backupBanner"].style.display = "block";
 APP.backup();
 check("backup registreert hrs_lastBackup", !!localStorage.getItem("hrs_lastBackup"));
 check("backup verbergt de herinnering", els["backupBanner"].style.display === "none");
+
+/* thema (dark mode) */
+APP.set.theme = "dark";
+globalThis.__pasThemaToe();
+check("thema dark zet data-theme", document.documentElement.getAttribute("data-theme") === "dark");
+APP.set.theme = "light";
+globalThis.__pasThemaToe();
+check("thema light zet data-theme", document.documentElement.getAttribute("data-theme") === "light");
+APP.set.theme = "system";
+globalThis.__pasThemaToe();
+check("thema system zonder matchMedia valt terug op light", document.documentElement.getAttribute("data-theme") === "light");
+let themaFout = false;
+try{ valideerBackup({ days:{}, set:{ theme:"blauw" } }); }catch(e){ themaFout = true; }
+check("valideerBackup weigert ongeldig thema", themaFout);
+let themaOk = true;
+try{ valideerBackup({ days:{}, set:{ theme:"dark" } }); }catch(e){ themaOk = false; }
+check("valideerBackup accepteert donker thema", themaOk);
+els["stTheme"].value = "dark";
+APP.saveSettings();
+check("saveSettings slaat thema op", APP.set.theme === "dark");
+APP.set.theme = "system";
+
+/* dashboard-hiërarchie en kalender-toegankelijkheid */
+APP.render_dashboard();
+check("dashboard: headline-tegel aanwezig", els["dashboardStats"].innerHTML.indexOf("stat-tile headline") >= 0);
+check("dashboard: headline toont Deze week", els["dashboardStats"].innerHTML.indexOf("Deze week") >= 0);
+APP.render_kalender();
+check("kalender: dagen zijn knoppen", els["calGrid"].innerHTML.indexOf('<button type="button" class="cal-cell') >= 0);
+
+/* week-signaal voor ontbrekende dagen */
+APP.days = {};
+APP.days["2026-11-09"] = { date:"2026-11-09", type:"werk", start:"09:00", end:"17:00", brk:0, note:"" };
+saveStorage();
+APP.checkWeekSignal("2026-11-11");
+check("weeksignaal: banner bij ontbrekende dag", els["weekBanner"].style.display === "block");
+check("weeksignaal: tekst noemt ontbrekende dag", els["weekBannerText"].textContent.indexOf("10/11/2026") >= 0);
+check("weeksignaal: eerste ontbrekende dag gezet", APP.weekFirstMissing === "2026-11-10");
+APP.days["2026-11-10"] = { date:"2026-11-10", type:"werk", start:"09:00", end:"17:00", brk:0, note:"" };
+saveStorage();
+APP.checkWeekSignal("2026-11-11");
+check("weeksignaal: banner verdwijnt na invullen", els["weekBanner"].style.display === "none");
+delete APP.days["2026-11-10"];
+saveStorage();
+APP.checkWeekSignal("2026-11-11");
+APP.dismissWeekSignal("2026-11-11");
+APP.checkWeekSignal("2026-11-11");
+check("weeksignaal: later verbergt voor deze week", els["weekBanner"].style.display === "none");
 
 /* arbeidstijdrapport (week en maand) */
 APP.days = {};
