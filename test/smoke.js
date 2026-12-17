@@ -263,6 +263,29 @@ check("pasDataToe: klok overgenomen en tick gestart", !!APP.clock && globalThis.
 APP.clock = null;
 APP.refreshAll();
 
+/* back-upversie en back-upherinnering */
+let versieOk = true;
+try{ valideerBackup({ days:{}, versie:1 }); }catch(e){ versieOk = false; }
+check("valideerBackup accepteert versie 1", versieOk);
+let versieFout = false;
+try{ valideerBackup({ days:{}, versie:2 }); }catch(e){ versieFout = true; }
+check("valideerBackup weigert onbekende back-upversie", versieFout);
+
+localStorage.removeItem("hrs_lastBackup");
+APP.checkBackupHerinnering();
+check("herinnering toont bij nooit geëxporteerd", els["backupBanner"].style.display === "block");
+localStorage.setItem("hrs_lastBackup", String(Date.now() - 40 * 86400000));
+APP.checkBackupHerinnering();
+check("herinnering toont bij back-up ouder dan 30 dagen", els["backupBanner"].style.display === "block");
+check("herinneringstekst noemt aantal dagen", els["backupBannerText"].textContent.indexOf("40 dagen") >= 0);
+localStorage.setItem("hrs_lastBackup", String(Date.now()));
+APP.checkBackupHerinnering();
+check("herinnering verborgen bij recente back-up", els["backupBanner"].style.display === "none");
+els["backupBanner"].style.display = "block";
+APP.backup();
+check("backup registreert hrs_lastBackup", !!localStorage.getItem("hrs_lastBackup"));
+check("backup verbergt de herinnering", els["backupBanner"].style.display === "none");
+
 (async function(){
  /* checkSyncNieuwer: ongeldig sync-bestand geeft een melding en wordt niet geladen */
  APP.syncHandle = {
