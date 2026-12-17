@@ -11,7 +11,7 @@ const m = html.match(/<script>([\s\S]*?)<\/script>/);
 if(!m){ console.error("FAIL: geen <script> gevonden in index.html"); process.exit(1); }
 
 let code = m[1];
-code += "\n;globalThis.__APP=APP;globalThis.__saveStorage=saveStorage;globalThis.__todayIso=todayIso;globalThis.__valideerBackup=valideerBackup;globalThis.__esc=esc;globalThis.__csvCell=csvCell;globalThis.__tickActief=function(){ return !!tickTimer; };";
+code += "\n;globalThis.__APP=APP;globalThis.__saveStorage=saveStorage;globalThis.__todayIso=todayIso;globalThis.__valideerBackup=valideerBackup;globalThis.__esc=esc;globalThis.__csvCell=csvCell;globalThis.__tickActief=function(){ return !!tickTimer; };globalThis.__iso=iso;";
 
 function el(){
  return { style:{}, className:"", classList:{ add(){}, remove(){} },
@@ -285,6 +285,45 @@ els["backupBanner"].style.display = "block";
 APP.backup();
 check("backup registreert hrs_lastBackup", !!localStorage.getItem("hrs_lastBackup"));
 check("backup verbergt de herinnering", els["backupBanner"].style.display === "none");
+
+/* arbeidstijdrapport (week en maand) */
+APP.days = {};
+APP.days["2026-11-09"] = { date:"2026-11-09", type:"werk", start:"09:00", end:"17:00", brk:30, note:"" };
+APP.days["2026-11-10"] = { date:"2026-11-10", type:"vak", start:"", end:"", brk:0, note:"" };
+APP.days["2026-11-11"] = { date:"2026-11-11", type:"werk", start:"08:00", end:"12:00", brk:0, note:"" };
+APP.set.name = "Jan Janssens";
+saveStorage();
+els["wkDate"].value = "2026-11-11";
+APP.printWeekRapport();
+const wr = els["printArea"].innerHTML;
+check("weekrapport: titel registratie van arbeidstijd", wr.indexOf("Registratie van arbeidstijd") >= 0);
+check("weekrapport: weekperiode in hoofding", wr.indexOf("09/11/2026") >= 0 && wr.indexOf("15/11/2026") >= 0);
+check("weekrapport: naam werknemer in hoofding", wr.indexOf("Jan Janssens") >= 0);
+check("weekrapport: dagrijen met begin- en eindtijd", wr.indexOf("09:00") >= 0 && wr.indexOf("17:00") >= 0 && wr.indexOf("08:00") >= 0);
+check("weekrapport: gewerkte uren per dag (7:30 en 4:00)", wr.indexOf("07:30") >= 0 && wr.indexOf("04:00") >= 0);
+check("weekrapport: weektotaal 11:30", wr.indexOf("11:30") >= 0);
+check("weekrapport: vrije zaterdag weggelaten", wr.indexOf("14/11/2026") < 0);
+check("weekrapport: handtekeningsvelden", wr.indexOf("Handtekening werknemer") >= 0 && wr.indexOf("Handtekening werkgever") >= 0);
+check("weekrapport: gegenereerd-op-voettekst", wr.indexOf("Gegenereerd op") >= 0);
+
+els["mnInput"].value = "2026-11";
+APP.printMaandRapport();
+const mr = els["printArea"].innerHTML;
+check("maandrapport: maand in hoofding", mr.indexOf("november 2026") >= 0);
+check("maandrapport: weektotalen aanwezig", mr.indexOf("Weektotaal") >= 0);
+check("maandrapport: maandtotaal 11:30", mr.indexOf("11:30") >= 0);
+check("maandrapport: handtekeningsvelden", mr.indexOf("Handtekening werknemer") >= 0 && mr.indexOf("Handtekening werkgever") >= 0);
+
+const morgen = new Date(); morgen.setDate(morgen.getDate() + 1);
+const mDs = globalThis.__iso(morgen);
+APP.days[mDs] = { date:mDs, type:"werk", start:"10:00", end:"12:00", brk:0, note:"" };
+saveStorage();
+els["wkDate"].value = vandaag;
+APP.printWeekRapport();
+check("weekrapport: toekomstige dagen uitgesloten", els["printArea"].innerHTML.indexOf(mDs.split("-").reverse().join("/")) < 0);
+delete APP.days[mDs];
+APP.set.name = "";
+saveStorage();
 
 (async function(){
  /* checkSyncNieuwer: ongeldig sync-bestand geeft een melding en wordt niet geladen */
