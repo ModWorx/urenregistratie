@@ -105,5 +105,34 @@ let gegooidHalf = false;
 try{ valideerBackup({ days: (o => (o[dagAdv] = { date:dagAdv, type:"adv", half:"ja" }, o))({}) }); }catch(e){ gegooidHalf = true; }
 check("valideerBackup weigert ongeldige half-vlag", gegooidHalf);
 
+/* clock-validatie */
+let klokOk = true;
+try{ valideerBackup({ days:{}, clock:{ started:Date.now(), day:vandaag, pausedAt:null, brkBase:0 } }); }catch(e){ klokOk = false; }
+check("valideerBackup accepteert geldige klokstatus", klokOk);
+
+let klokNullOk = true;
+try{ valideerBackup({ days:{}, clock:null }); }catch(e){ klokNullOk = false; }
+check("valideerBackup accepteert null-klokstatus", klokNullOk);
+
+let klokZonderClockOk = true;
+try{ valideerBackup({ days:{} }); }catch(e){ klokZonderClockOk = false; }
+check("valideerBackup accepteert back-up zonder klok", klokZonderClockOk);
+
+let gegooidKlokStarted = false;
+try{ valideerBackup({ days:{}, clock:{ started:"gister", day:vandaag } }); }catch(e){ gegooidKlokStarted = true; }
+check("valideerBackup weigert ongeldige klok-starttijd", gegooidKlokStarted);
+
+let gegooidKlokDag = false;
+try{ valideerBackup({ days:{}, clock:{ started:Date.now(), day:"15-07-2025" } }); }catch(e){ gegooidKlokDag = true; }
+check("valideerBackup weigert ongeldige klok-dag", gegooidKlokDag);
+
+let gegooidKlokBrk = false;
+try{ valideerBackup({ days:{}, clock:{ started:Date.now(), day:vandaag, brkBase:-5 } }); }catch(e){ gegooidKlokBrk = true; }
+check("valideerBackup weigert negatieve klok-pauzebasis", gegooidKlokBrk);
+
+let gegooidKlokType = false;
+try{ valideerBackup({ days:{}, clock:"loopt" }); }catch(e){ gegooidKlokType = true; }
+check("valideerBackup weigert niet-object klokstatus", gegooidKlokType);
+
 if(fouten){ console.error(fouten + " test(en) gefaald"); process.exit(1); }
 console.log("Alle rooktests geslaagd");
