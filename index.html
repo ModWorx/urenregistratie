@@ -138,6 +138,9 @@ section.active{display:block;animation:fadeIn .18s ease}
  #printArea h1{font-size:1.35rem;margin-bottom:6px}
  #printArea table{width:68%;border-collapse:collapse;margin:16px 0}
  #printArea th,#printArea td{border:1px solid #000;padding:8px 12px;text-align:left}
+ #printArea table.rapport{width:100%;font-size:0.85rem}
+ #printArea table.rapport th,#printArea table.rapport td{padding:4px 8px}
+ #printArea tr.subtotal td{background:#eee;font-weight:bold}
 }
 </style>
 </head>
@@ -203,6 +206,7 @@ section.active{display:block;animation:fadeIn .18s ease}
    <div class="form-row" style="align-items:center">
     <div class="form-field"><label>Datum in de week</label><input type="date" id="wkDate" onchange="APP.render_weekVol()"></div>
     <button class="btn btn-sm ghost" onclick="APP.wkNow()">Deze week</button>
+    <button class="btn btn-sm" onclick="APP.printWeekRapport()">&#128424; Weekrapport</button>
    </div>
    <div class="table-scroll"><table class="data-table" id="weekFullTable"></table></div>
   </div>
@@ -211,6 +215,7 @@ section.active{display:block;animation:fadeIn .18s ease}
    <div class="form-row" style="align-items:center">
     <div class="form-field"><label>Maand</label><input type="month" id="mnInput" onchange="APP.render_maand()"></div>
     <button class="btn btn-sm ghost" onclick="APP.mnNow()">Deze maand</button>
+    <button class="btn btn-sm" onclick="APP.printMaandRapport()">&#128424; Maandrapport</button>
    </div>
    <div class="table-scroll"><table class="data-table" id="monthTable"></table></div>
   </div>
@@ -1064,6 +1069,94 @@ APP.printVT = function(){
   "<div style='border-top:1px solid #000;padding-top:5px;min-width:180px;text-align:center'>Handtekening</div></div>";
  $("printArea").innerHTML = h;
  setTimeout(function(){ window.print(); }, 80);
+};
+
+/* ---------- arbeidstijdrapport (bewijs van tijdsregistratie) ---------- */
+function rapportDagRij(ds, cd, inf){
+ var r = inf.rec;
+ return "<tr><td>" + nlDate(ds) + "</td><td>" + DG[cd.getDay()] + "</td>" +
+  "<td>" + TL[inf.type] + (inf.fs ? " (" + esc(inf.fs.naam) + ")" : "") + "</td>" +
+  "<td>" + ((r && r.start) || "\u2014") + "</td>" +
+  "<td>" + ((r && r.end) || "\u2014") + "</td>" +
+  "<td>" + (r ? (r.brk || 0) : "\u2014") + "</td>" +
+  "<td>" + (inf.gw ? hm(inf.gw) : "\u2014") + "</td></tr>";
+}
+function rapportAfsluiting(){
+ return "<div style='margin-top:36px;display:flex;justify-content:space-between;gap:40px'>" +
+  "<div style='border-top:1px solid #000;padding-top:5px;flex:1;text-align:center'>Handtekening werknemer</div>" +
+  "<div style='border-top:1px solid #000;padding-top:5px;flex:1;text-align:center'>Handtekening werkgever</div></div>" +
+  "<p style='margin-top:24px'><small>Gegenereerd op " + new Date().toLocaleString("nl-BE") +
+  " met Urenregistratie. Dit overzicht bevat de geregistreerde arbeidstijd (begin, einde, pauze en gewerkte uren) voor de genoemde periode.</small></p>";
+}
+function rapportPrint(h){
+ $("printArea").innerHTML = h;
+ setTimeout(function(){ window.print(); }, 80);
+}
+APP.printWeekRapport = function(){
+ var ref = $("wkDate").value || todayIso();
+ var d = fromIso(ref), mon = new Date(d);
+ mon.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+ var rows = "", tg = 0, td = 0, ts = 0, tp = 0, i, cd, ds, inf;
+ for(i = 0; i < 7; i++){
+  cd = new Date(mon); cd.setDate(mon.getDate() + i);
+  ds = iso(cd);
+  if(ds > todayIso()){ continue; }
+  inf = APP.dagInfo(ds);
+  if(inf.type === "vrij"){ continue; }
+  rows += rapportDagRij(ds, cd, inf);
+  tg += inf.gw; td += inf.doel; ts += inf.saldo;
+  tp += inf.rec ? (inf.rec.brk || 0) : 0;
+ }
+ var zon = new Date(mon); zon.setDate(mon.getDate() + 6);
+ var h = "<h1>Registratie van arbeidstijd</h1>" +
+  "<p>Week van " + nlDate(iso(mon)) + " t/m " + nlDate(iso(zon)) +
+  (APP.set.name ? " \u2014 " + esc(APP.set.name) : "") + "</p>" +
+  "<table class='rapport'><tr><th>Datum</th><th>Dag</th><th>Type</th><th>Begin</th><th>Einde</th><th>Pauze (min)</th><th>Gewerkt</th></tr>" +
+  rows +
+  "<tr class='subtotal'><td colspan='5'>Weektotaal</td><td>" + tp + "</td><td>" + hm(tg) + "</td></tr></table>" +
+  "<p>Doel: " + hm(td) + " \u00b7 Gewerkt: " + hm(tg) + " \u00b7 Saldo: " + sg(ts) + "</p>" +
+  rapportAfsluiting();
+ rapportPrint(h);
+};
+APP.printMaandRapport = function(){
+ var v = $("mnInput").value;
+ if(!v){ APP.mnNow(); v = $("mnInput").value; }
+ var p = v.split("-"), y = +p[0], m = +p[1];
+ var dim = new Date(y, m, 0).getDate();
+ var rows = "", dd, ds, cd, inf, lastDs = "";
+ var wg = 0, wd = 0, ws = 0, wp = 0, wn = 0, wFirst = "";
+ var mg = 0, md = 0, ms = 0, mp = 0;
+ function sluitWeek(eindDs){
+  if(wn && (wg || wd || ws)){
+   rows += "<tr class='subtotal'><td colspan='5'>Weektotaal " + nlDate(wFirst) + " \u2013 " + nlDate(eindDs) +
+    " \u00b7 doel " + hm(wd) + " \u00b7 saldo " + sg(ws) + "</td><td>" + wp + "</td><td>" + hm(wg) + "</td></tr>";
+  }
+  wg = 0; wd = 0; ws = 0; wp = 0; wn = 0; wFirst = "";
+ }
+ for(dd = 1; dd <= dim; dd++){
+  ds = y + "-" + pad(m) + "-" + pad(dd);
+  if(ds > todayIso()){ break; }
+  lastDs = ds;
+  cd = fromIso(ds);
+  inf = APP.dagInfo(ds);
+  if(inf.type !== "vrij"){
+   if(!wn){ wFirst = ds; }
+   rows += rapportDagRij(ds, cd, inf);
+   wg += inf.gw; wd += inf.doel; ws += inf.saldo; wp += inf.rec ? (inf.rec.brk || 0) : 0;
+   wn++;
+   mg += inf.gw; md += inf.doel; ms += inf.saldo; mp += inf.rec ? (inf.rec.brk || 0) : 0;
+  }
+  if(cd.getDay() === 0 || dd === dim){ sluitWeek(ds); }
+ }
+ sluitWeek(lastDs);
+ var h = "<h1>Registratie van arbeidstijd</h1>" +
+  "<p>" + MAAN[m - 1] + " " + y + (APP.set.name ? " \u2014 " + esc(APP.set.name) : "") + "</p>" +
+  "<table class='rapport'><tr><th>Datum</th><th>Dag</th><th>Type</th><th>Begin</th><th>Einde</th><th>Pauze (min)</th><th>Gewerkt</th></tr>" +
+  rows +
+  "<tr class='subtotal'><td colspan='5'>Totaal " + MAAN[m - 1] + " " + y + "</td><td>" + mp + "</td><td>" + hm(mg) + "</td></tr></table>" +
+  "<p>Doel: " + hm(md) + " \u00b7 Gewerkt: " + hm(mg) + " \u00b7 Saldo: " + sg(ms) + "</p>" +
+  rapportAfsluiting();
+ rapportPrint(h);
 };
 
 /* ---------- feestdagen ---------- */

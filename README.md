@@ -12,6 +12,7 @@ Een zelfstandige urenregistratie-app in één HTML-bestand (`index.html`), ontwi
 - **Vervoer per dag** (🚲 fiets / 🚗 auto): registreer je samen met je uren in het dag-bewerkvenster; het maandoverzicht, de daglijst en de afdrukbare aangifte (PDF via print) worden automatisch berekend. Handmatig ingevoerde aantallen uit de oude versie blijven meetellen.
 - **Belgische feestdagen** (automatisch berekend, incl. Pasen-afhankelijke dagen) met mogelijkheid tot verschuiven
 - **CSV-export** per jaar (puntkomma-gescheiden, klaar voor Excel)
+- **Arbeidstijdrapport** (PDF via print) per week en per maand: per dag begin, einde, pauze en gewerkte uren, met weektotalen, maandtotaal en handtekeningsvelden voor werknemer en werkgever — bruikbaar als bewijs van tijdsregistratie, anticiperend op de aangekondigde Belgische registratieplicht vanaf 2027
 - **Back-up** van alle data als JSON (met formaatversie), met volledige validatie bij import en een herinnering op het dashboard als je langer dan 30 dagen geen back-up hebt geëxporteerd
 - **Cloud-sync** via Proton Drive-map (of een andere gesynchroniseerde map): melding bij nieuwere sync-data (bij het opstarten, bij het openen van de app en elke 5 minuten), plus statusregel met laatste synchronisatie
 
@@ -52,4 +53,4 @@ node test/calculations.js # rekentest: 88 controles op alle berekeningen (saldi,
 
 CI (`.github/workflows/ci.yml`) controleert bij elke push en pull request de JavaScript-syntaxis en draait beide tests.
 
-Bij wijzigingen aan `sw.js` of aan gecachte bestanden (`index.html`, `manifest.webmanifest`, `icon.svg`): verhoog de cache-naam `CACHED` in `sw.js` (nu `uren-v4`), zodat clients de oude cache opruimen.
+Bij wijzigingen aan `sw.js` of aan gecachte bestanden (`index.html`, `manifest.webmanifest`, `icon.svg`): verhoog de cache-naam `CACHED` in `sw.js` (nu `uren-v5`), zodat clients de oude cache opruimen.
