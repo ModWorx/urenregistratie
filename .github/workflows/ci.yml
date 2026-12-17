@@ -19,3 +19,5 @@ jobs:
         run: node --check /tmp/app.js
       - name: Smoke test
         run: node test/smoke.js
+      - name: Calculations test
+        run: node test/calculations.js

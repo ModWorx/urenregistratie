@@ -266,7 +266,7 @@ section.active{display:block;animation:fadeIn .18s ease}
    </div>
    <div class="form-field" style="margin-bottom:12px"><label>ADV startsaldo (uren)</label><input type="number" id="stAdvStart" step="0.5" min="0"></div>
    <button class="btn success btn-block" onclick="APP.saveSettings()">Instellingen opslaan</button>
-   <div class="hint">ADV-opbouw (+8u standaard = 1 dag/maand) wordt automatisch bijgeschreven vanaf de begindatum. Een ADV-dag boekt 8u van het ADV-saldo en heeft geen effect op het weeksaldo.</div>
+   <div class="hint">ADV-opbouw (+8u standaard = 1 dag/maand) wordt elke dag naar rato bijgeschreven vanaf de begindatum. Een ADV-dag boekt 8u van het ADV-saldo; een halve ADV-dag heeft een dagdoel van 4u.</div>
   </div>
   <div class="card">
    <h2>Back-up</h2>
@@ -328,8 +328,8 @@ section.active{display:block;animation:fadeIn .18s ease}
   </div>
   <div id="editHint" class="hint" style="margin-bottom:12px"></div>
   <div class="form-row">
-   <div class="form-field"><label>Begin</label><input type="time" id="editStart"></div>
-   <div class="form-field"><label>Einde</label><input type="time" id="editEnd"></div>
+   <div class="form-field"><label>Begin</label><input type="time" id="editStart" onchange="APP.updateEditHint()"></div>
+   <div class="form-field"><label>Einde</label><input type="time" id="editEnd" onchange="APP.updateEditHint()"></div>
   </div>
   <div class="form-row">
    <div class="form-field"><label>Pauze (min)</label><input type="number" id="editBreak" min="0" max="480" value="0"></div>
@@ -480,7 +480,10 @@ function feestMap(y){
  feestCache[y] = map;
  return map;
 }
-function isFeest(s){ return feestMap(fromIso(s).getFullYear())[s] || null; }
+function isFeest(s){
+ var y = fromIso(s).getFullYear();
+ return feestMap(y)[s] || feestMap(y - 1)[s] || feestMap(y + 1)[s] || null;
+}
 
 /* ---------- daginfo met cache ---------- */
 APP.dagInfo = function(s){
@@ -495,9 +498,13 @@ APP.dagInfo = function(s){
  var doel = hf;
  if(type === "werk" || type === "miss" || type === "verw"){ doel = APP.set.dayHrs * 60; }
  var gw = 0;
- if(rec && rec.start && rec.end){ gw = Math.max(0, toMin(rec.end) - toMin(rec.start) - (rec.brk || 0)); }
+ if(rec && rec.start && rec.end){
+  var stMin = toMin(rec.start), enMin = toMin(rec.end);
+  if(enMin < stMin){ enMin += 1440; }
+  gw = Math.max(0, enMin - stMin - (rec.brk || 0));
+ }
  var saldo = gw - doel;
- if(fs && rec && rec.type === "werk"){ saldo = gw; }
+ if(fs && rec && rec.type === "werk"){ doel = 0; saldo = gw; }
  var info = { type:type, rec:rec, gw:gw, doel:doel, saldo:saldo, fs:fs, hf:hf };
  dagCache[s] = info;
  return info;
@@ -522,26 +529,34 @@ APP.saldoTot = function(){
  }
  return Math.round(t);
 };
-var advCache = { versie:-1, maand:"", resultaat:null };
+var advCache = { versie:-1, dag:"", resultaat:null };
 var vakCache = { versie:-1, total:0, perJaar:{} };
 
 APP.advInfo = function(){
  var nu = new Date();
- var maandKey = nu.getFullYear() + "-" + pad(nu.getMonth() + 1);
- if(advCache.versie === dataVersie && advCache.maand === maandKey && advCache.resultaat){ return advCache.resultaat; }
+ var dagKey = todayIso();
+ if(advCache.versie === dataVersie && advCache.dag === dagKey && advCache.resultaat){ return advCache.resultaat; }
  var st = fromIso(APP.set.start);
- var cur = new Date(st.getFullYear(), st.getMonth(), 1);
- var nm = new Date(nu.getFullYear(), nu.getMonth(), 1);
- var m = 0;
- while(cur <= nm){ m++; cur.setMonth(cur.getMonth()+1); }
- var verdiend = m * APP.set.advPM * 60 + APP.set.advStart * 60;
+ var verdiend = APP.set.advStart * 60;
+ if(st <= nu){
+  var cur = new Date(st.getFullYear(), st.getMonth(), 1);
+  var nm = new Date(nu.getFullYear(), nu.getMonth(), 1);
+  while(cur <= nm){
+   var dim = new Date(cur.getFullYear(), cur.getMonth() + 1, 0).getDate();
+   var eerste = (cur.getFullYear() === st.getFullYear() && cur.getMonth() === st.getMonth()) ? st.getDate() : 1;
+   var laatste = (cur.getFullYear() === nu.getFullYear() && cur.getMonth() === nu.getMonth()) ? nu.getDate() : dim;
+   if(laatste >= eerste){ verdiend += (laatste - eerste + 1) / dim * APP.set.advPM * 60; }
+   cur.setMonth(cur.getMonth() + 1);
+  }
+ }
+ verdiend = Math.round(verdiend);
  var genomen = 0, k, r2;
  for(k in APP.days){
   r2 = APP.days[k];
   if(r2.type === "adv"){ genomen += (r2.half ? Math.round(APP.set.dayHrs * 30) : APP.set.dayHrs * 60); }
  }
  var saldo = verdiend - genomen;
- advCache = { versie:dataVersie, maand:maandKey, resultaat:{ saldo:saldo, dagen:saldo / (APP.set.dayHrs * 60) } };
+ advCache = { versie:dataVersie, dag:dagKey, resultaat:{ saldo:saldo, dagen:saldo / (APP.set.dayHrs * 60) } };
  return advCache.resultaat;
 };
 APP.vakInfo = function(y){
@@ -604,7 +619,7 @@ APP.klokStart = function(){
  var st = new Date().toTimeString().slice(0,5);
  APP.days[s] = { date:s, type:"werk", start:(r && r.start) || st, end:"", brk:(r && r.brk) || 0, note:(r && r.note) || "" };
  if(r && r.v){ APP.days[s].v = r.v; }
- APP.clock = { started:Date.now(), day:s, pausedAt:null, brkBase:(r && r.brk) || 0 };
+ APP.clock = { started:Date.now(), day:s, pausedAt:null, brkBase:(r && r.brk ? r.brk * 60000 : 0) };
  saveStorage(); APP.tick(); APP.render_dashboard();
  startTick();
  showNotify("Timer gestart om " + st);
@@ -629,13 +644,12 @@ APP.klokStop = function(){
  r.type = "werk";
  r.end = n.toTimeString().slice(0,5);
  if(!r.start){ r.start = new Date(APP.clock.started).toTimeString().slice(0,5); }
- if(toMin(r.end) < toMin(r.start)){ r.end = pad(Math.floor(toMin(r.end)/60) + 24) + ":" + pad(toMin(r.end)%60); }
  r.brk = Math.round(brk / 60000);
  APP.days[s] = r;
  APP.clock = null;
  stopTick();
  saveStorage(); APP.tick(); APP.render_dashboard();
- showNotify("Gestopt om " + r.end + " \u00b7 " + hm(toMin(r.end) - toMin(r.start) - r.brk) + " gewerkt");
+ showNotify("Gestopt om " + r.end + " \u00b7 " + hm(APP.dagInfo(s).gw) + " gewerkt");
 };
 
 /* Tick: alleen de timer bijwerken, geen renders */
@@ -688,7 +702,7 @@ APP.render_dashboard = function(){
   ds = iso(cd);
   if(ds > todayIso()){ continue; }
   inf = APP.dagInfo(ds);
-  if(inf.type !== "adv"){ ws += inf.saldo; }
+  ws += inf.saldo;
  }
  h += '<div class="stat-tile ' + (ws > 0 ? "positive" : ws < 0 ? "negative" : "") + '">' +
       '<div class="stat-top"><span class="label">Weeksaldo</span><span class="stat-ico">📊</span></div>' +
@@ -815,6 +829,8 @@ APP.updateEditHint = function(){
  }else if(t === "ziek"){
   hint = "Ziektedag: doel 0u, geen saldoverlies.";
  }
+ var stv = $("editStart").value, env = $("editEnd").value;
+ if(stv && env && toMin(env) < toMin(stv)){ hint += (hint ? " " : "") + "Nachtdienst: de eindtijd valt op de volgende dag."; }
  $("editHint").textContent = hint;
 };
 APP.closeEdit = function(){ $("editModalBg").className = "modal-bg"; };
@@ -864,7 +880,7 @@ APP.render_weekVol = function(){
    ((inf.gw || inf.doel) ? sg(inf.saldo) : "\u2014") + "</td></tr>";
   if(ds <= todayIso()){
    tg += inf.gw;
-   if(inf.type !== "adv"){ ts += inf.saldo; }
+   ts += inf.saldo;
    if(inf.doel){ tv += inf.doel; }
   }
  }
@@ -895,8 +911,9 @@ APP.render_maand = function(){
   if(ds > todayIso()){ break; }
   inf = APP.dagInfo(ds);
   gw += inf.gw;
-  if(inf.type !== "adv"){ sd += inf.saldo; }
-  c[inf.type] = (c[inf.type] || 0) + 1;
+  sd += inf.saldo;
+  if(inf.type !== "feest"){ c[inf.type] = (c[inf.type] || 0) + 1; }
+  if(isFeest(ds)){ c.feest++; }
   if(inf.type === "werk" && inf.rec && inf.rec.v === "fiets"){ c.fiets++; }
   if(inf.type === "werk" && inf.rec && inf.rec.v === "auto"){ c.auto++; }
  }
@@ -923,7 +940,7 @@ APP.render_jaar = function(){
    if(ds > todayIso()){ break; }
    inf = APP.dagInfo(ds);
    gw += inf.gw;
-   if(inf.type !== "adv"){ sd += inf.saldo; }
+   sd += inf.saldo;
    if(inf.type === "vak"){ vak++; }
    if(inf.type === "adv"){ adv++; }
    if(inf.type === "ziek"){ ziek++; }
