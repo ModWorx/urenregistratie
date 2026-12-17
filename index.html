@@ -338,13 +338,13 @@ function hm(min){ min = Math.round(Math.abs(min)); return pad(Math.floor(min/60)
 function sg(min){ return (min < 0 ? "-" : "") + hm(min); }
 function toMin(t){ if(!t){ return 0; } var p = t.split(":"); return (+p[0])*60 + ((+p[1]) || 0); }
 function nlDate(s){ return s.split("-").reverse().join("/"); }
-function esc(s){ return String(s).replace(/[&<>"]/g, function(c){
- return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
 }); }
 function todayIso(){ return iso(new Date()); }
 function csvCell(v){
  v = String(v);
- if(/^[=+@]/.test(v)){ v = "'" + v; }
+ if(/^[=+\-@\t\r]/.test(v)){ v = "'" + v; }
  if(/[;\"\r\n]/.test(v)){ v = '"' + v.replace(/"/g, '""') + '"'; }
  return v;
 }
@@ -377,6 +377,9 @@ function loadStorage(){
   var s = v ? JSON.parse(v) : {}, k;
   APP.set = {};
   for(k in DEF){ APP.set[k] = (s[k] !== undefined ? s[k] : DEF[k]); }
+  if(!APP.days || typeof APP.days !== "object" || Array.isArray(APP.days)){ APP.days = {}; }
+  if(!APP.vt || typeof APP.vt !== "object" || Array.isArray(APP.vt)){ APP.vt = {}; }
+  if(!APP.sh || typeof APP.sh !== "object" || Array.isArray(APP.sh)){ APP.sh = {}; }
  }catch(e){ __err("Laden mislukt: " + e.message); }
 }
 function saveStorage(){
@@ -484,10 +487,16 @@ APP.saldoTot = function(){
  }
  return Math.round(t);
 };
+var advCache = { versie:-1, maand:"", resultaat:null };
+var vakCache = { versie:-1, total:0, perJaar:{} };
+
 APP.advInfo = function(){
- var st = fromIso(APP.set.start), now = new Date();
+ var nu = new Date();
+ var maandKey = nu.getFullYear() + "-" + pad(nu.getMonth() + 1);
+ if(advCache.versie === dataVersie && advCache.maand === maandKey && advCache.resultaat){ return advCache.resultaat; }
+ var st = fromIso(APP.set.start);
  var cur = new Date(st.getFullYear(), st.getMonth(), 1);
- var nm = new Date(now.getFullYear(), now.getMonth(), 1);
+ var nm = new Date(nu.getFullYear(), nu.getMonth(), 1);
  var m = 0;
  while(cur <= nm){ m++; cur.setMonth(cur.getMonth()+1); }
  var verdiend = m * APP.set.advPM * 60 + APP.set.advStart * 60;
@@ -497,17 +506,24 @@ APP.advInfo = function(){
   if(r2.type === "adv"){ genomen += (r2.half ? Math.round(APP.set.dayHrs * 30) : APP.set.dayHrs * 60); }
  }
  var saldo = verdiend - genomen;
- return { saldo:saldo, dagen:saldo / (APP.set.dayHrs * 60) };
+ advCache = { versie:dataVersie, maand:maandKey, resultaat:{ saldo:saldo, dagen:saldo / (APP.set.dayHrs * 60) } };
+ return advCache.resultaat;
 };
 APP.vakInfo = function(y){
- var used = 0, k, r2, ys = String(y);
+ var ys = String(y);
+ if(vakCache.versie !== dataVersie){ vakCache = { versie:dataVersie, total:APP.set.vacDays + APP.set.vacExtra, perJaar:{} }; }
+ if(vakCache.perJaar[ys] !== undefined){
+  var u = vakCache.perJaar[ys];
+  return { total:vakCache.total, used:u, left:Math.round((vakCache.total - u) * 10) / 10 };
+ }
+ var used = 0, k, r2;
  for(k in APP.days){
   r2 = APP.days[k];
   if(r2.type === "vak" && k.indexOf(ys) === 0){ used += (r2.half ? 0.5 : 1); }
  }
  used = Math.round(used * 10) / 10;
- var tot = APP.set.vacDays + APP.set.vacExtra;
- return { total:tot, used:used, left:Math.round((tot - used) * 10) / 10 };
+ vakCache.perJaar[ys] = used;
+ return { total:vakCache.total, used:used, left:Math.round((vakCache.total - used) * 10) / 10 };
 };
 
 /* ---------- notificatie ---------- */
@@ -974,13 +990,19 @@ APP.saveSettings = function(){
  APP.set.name = $("stName").value.trim();
  var sd = $("stStart").value;
  if(sd){ APP.set.start = sd; }
- var f = function(id){ return parseFloat($(id).value) || 0; };
- APP.set.dayHrs = f("stDayHrs") || 8;
- APP.set.weekHrs = f("stWeekHrs") || 40;
- APP.set.vacDays = Math.round(f("stVac"));
- APP.set.vacExtra = Math.round(f("stVacExtra"));
- APP.set.advPM = f("stAdvPM");
- APP.set.advStart = f("stAdvStart");
+ var f = function(id, def){
+  var raw = $(id).value;
+  if(raw === ""){ return def; }
+  var v = parseFloat(raw);
+  return isNaN(v) ? def : v;
+ };
+ var clamp = function(v, min, max){ return Math.min(max, Math.max(min, v)); };
+ APP.set.dayHrs = clamp(f("stDayHrs", 8), 1, 24);
+ APP.set.weekHrs = clamp(f("stWeekHrs", 40), 1, 80);
+ APP.set.vacDays = Math.round(clamp(f("stVac", 20), 0, 365));
+ APP.set.vacExtra = Math.round(clamp(f("stVacExtra", 0), 0, 365));
+ APP.set.advPM = clamp(f("stAdvPM", 8), 0, 100);
+ APP.set.advStart = clamp(f("stAdvStart", 0), 0, 100000);
  saveStorage(); APP.refreshAll(); showNotify("Instellingen opgeslagen");
 };
 
@@ -1010,15 +1032,17 @@ function idbOpenSync(){
 }
 function idbZetHandle(h){
  idbOpenSync().then(function(db){
-  db.transaction("h", "readwrite").objectStore("h").put(h, "sync");
+  var tx = db.transaction("h", "readwrite").objectStore("h").put(h, "sync");
+  tx.onsuccess = function(){ db.close(); };
+  tx.onerror = function(){ db.close(); };
  }).catch(function(){});
 }
 function idbKrijgHandle(){
  return idbOpenSync().then(function(db){
   return new Promise(function(res){
    var g = db.transaction("h", "readonly").objectStore("h").get("sync");
-   g.onsuccess = function(){ res(g.result || null); };
-   g.onerror = function(){ res(null); };
+   g.onsuccess = function(){ res(g.result || null); db.close(); };
+   g.onerror = function(){ res(null); db.close(); };
   });
  }).catch(function(){ return null; });
 }
