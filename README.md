@@ -5,6 +5,8 @@ Een zelfstandige urenregistratie-app in één HTML-bestand (`index.html`), ontwi
 ## Functies
 
 - **Timer** met pauze; loopt door bij het sluiten of verversen van de app en werkt correct over middernacht
+- **Dark mode**: volg het systeemthema of kies zelf licht/donker in Instellingen
+- **Dashboard met hiërarchie**: grote headline-tegel met het weeksaldo, plus een actieve melding als er deze week werkdagen ontbreken (met directe knop om de dag in te vullen)
 - **Kalender** met kleurcodering per dagtype (werken, vakantie, ADV, ziekte, feestdag, niet geregistreerd)
 - **Halve dagen** (4u) voor vakantie en ADV: trekt 0,5 dag af van de vakantieteller of 4u van het ADV-saldo, met een dagdoel van 4u. Een halve ADV-dag telt daardoor ook mee in het weeksaldo (je werkt die dag immers maar 4u in plaats van 8u)
 - **Nachtdienst**: bij handmatige invoer wordt een eindtijd vóór de starttijd gezien als de volgende dag (bijv. 22:00–06:00 = 8u); de timer ondersteunt dit al van nature
@@ -53,4 +55,4 @@ node test/calculations.js # rekentest: 88 controles op alle berekeningen (saldi,
 
 CI (`.github/workflows/ci.yml`) controleert bij elke push en pull request de JavaScript-syntaxis en draait beide tests.
 
-Bij wijzigingen aan `sw.js` of aan gecachte bestanden (`index.html`, `manifest.webmanifest`, `icon.svg`): verhoog de cache-naam `CACHED` in `sw.js` (nu `uren-v5`), zodat clients de oude cache opruimen.
+Bij wijzigingen aan `sw.js` of aan gecachte bestanden (`index.html`, `manifest.webmanifest`, `icon.svg`): verhoog de cache-naam `CACHED` in `sw.js` (nu `uren-v6`), zodat clients de oude cache opruimen.
