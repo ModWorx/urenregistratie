@@ -1194,14 +1194,16 @@ APP.laadSyncBestand = function(){
    var d = JSON.parse(txt);
    if(!d.days){ throw new Error("geen geldige back-up"); }
    valideerBackup(d);
-   APP.pasSyncToe(d); showNotify("Sync-bestand geladen");
+   APP.pasDataToe(d, false); showNotify("Sync-bestand geladen");
   })
   .catch(function(e){ if(e && e.name !== "AbortError"){ showNotify("Laden mislukt: " + e.message); } });
 };
-APP.pasSyncToe = function(d){
+APP.pasDataToe = function(d, volledig){
  APP.days = d.days; APP.vt = d.vt || {}; APP.sh = d.sh || {};
- if(d.set){
-  for(var k in DEF){ if(d.set[k] !== undefined){ APP.set[k] = d.set[k]; } }
+ var k;
+ for(k in DEF){
+  if(d.set && d.set[k] !== undefined){ APP.set[k] = d.set[k]; }
+  else if(volledig){ APP.set[k] = DEF[k]; }
  }
  if(d.clock !== undefined){ APP.clock = d.clock; }
  saveStorage(); APP.refreshAll(); APP.render_syncStatus();
@@ -1217,9 +1219,10 @@ APP.checkSyncNieuwer = function(){
    var lokaal = parseInt(localStorage.getItem("hrs_lastSave") || "0", 10);
    var bestand = Date.parse(d.saved);
    if(!isFinite(bestand) || bestand <= lokaal){ return; }
-   valideerBackup(d);
+   try{ valideerBackup(d); }
+   catch(e){ showNotify("Sync-bestand is ongeldig: " + e.message); return; }
    if(!confirm("Nieuwere gegevens gevonden in het sync-bestand (" + new Date(bestand).toLocaleString() + "). Nu laden?")){ return; }
-   APP.pasSyncToe(d); showNotify("Sync-bestand geladen");
+   APP.pasDataToe(d, false); showNotify("Sync-bestand geladen");
   });
  }).catch(function(){});
 };
@@ -1316,13 +1319,8 @@ APP.restore = function(inp){
    if(!d.days){ throw new Error("geen geldige back-up (days ontbreekt)"); }
    valideerBackup(d);
    if(!confirm("Bestaande gegevens op dit apparaat vervangen door de back-up?")){ return; }
-   APP.days = d.days;
-   APP.vt = d.vt || {};
-   APP.sh = d.sh || {};
-   if(d.clock !== undefined){ APP.clock = d.clock; }
-   var k;
-   for(k in DEF){ APP.set[k] = (d.set && d.set[k] !== undefined) ? d.set[k] : DEF[k]; }
-   saveStorage(); APP.refreshAll(); showNotify("Back-up hersteld");
+   APP.pasDataToe(d, true);
+   showNotify("Back-up hersteld");
   }catch(e){ alert("Ongeldig back-upbestand: " + e.message); }
  };
  rd.readAsText(f);
@@ -1340,6 +1338,7 @@ APP.refreshAll = function(){
  try{ APP.render_feestdagen(); }catch(e){ __err("feestdagen: " + e.message); }
  try{ APP.render_instellingen(); }catch(e){ __err("instellingen: " + e.message); }
  try{ APP.tick(); }catch(e){ __err("tick: " + e.message); }
+ if(APP.clock){ startTick(); }else{ stopTick(); }
 };
 
 /* ---------- tick-interval: alleen actief zolang de timer loopt ---------- */
@@ -1369,6 +1368,17 @@ try{
    if(st === "granted"){ APP.syncHandle = h; APP.render_syncStatus(); APP.checkSyncNieuwer(); }
   });
  }).catch(function(){});
+ var SYNC_CHECK_MS = 5 * 60 * 1000;
+ setInterval(function(){
+  if(APP.syncHandle){ APP.checkSyncNieuwer(); APP.render_syncStatus(); }
+ }, SYNC_CHECK_MS);
+ if(document.addEventListener){
+  document.addEventListener("visibilitychange", function(){
+   if(document.visibilityState === "visible" && APP.syncHandle){
+    APP.checkSyncNieuwer(); APP.render_syncStatus();
+   }
+  });
+ }
 }catch(e){
  __err("STARTFOUT: " + e.message);
 }

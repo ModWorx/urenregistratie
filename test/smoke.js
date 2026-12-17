@@ -11,7 +11,7 @@ const m = html.match(/<script>([\s\S]*?)<\/script>/);
 if(!m){ console.error("FAIL: geen <script> gevonden in index.html"); process.exit(1); }
 
 let code = m[1];
-code += "\n;globalThis.__APP=APP;globalThis.__saveStorage=saveStorage;globalThis.__todayIso=todayIso;globalThis.__valideerBackup=valideerBackup;globalThis.__esc=esc;globalThis.__csvCell=csvCell;";
+code += "\n;globalThis.__APP=APP;globalThis.__saveStorage=saveStorage;globalThis.__todayIso=todayIso;globalThis.__valideerBackup=valideerBackup;globalThis.__esc=esc;globalThis.__csvCell=csvCell;globalThis.__tickActief=function(){ return !!tickTimer; };";
 
 function el(){
  return { style:{}, className:"", classList:{ add(){}, remove(){} },
@@ -37,8 +37,9 @@ global.alert = () => {};
 global.Blob = class {};
 global.URL = { createObjectURL: () => "blob:x", revokeObjectURL(){} };
 global.FileReader = class { readAsText(){} };
-global.setInterval = () => 0;
-global.clearInterval = () => {};
+global.__intervals = [];
+global.setInterval = (fn, ms) => { global.__intervals.push({ fn:fn, ms:ms, cleared:false }); return global.__intervals.length; };
+global.clearInterval = (id) => { const it = global.__intervals[id - 1]; if(it){ it.cleared = true; } };
 global.setTimeout = () => 0;
 
 let fouten = 0;
@@ -241,5 +242,55 @@ APP.klokStart();
 check("klokStart behoudt vervoer", APP.days[vandaag].v === "fiets");
 APP.klokStop();
 
-if(fouten){ console.error(fouten + " test(en) gefaald"); process.exit(1); }
-console.log("Alle rooktests geslaagd");
+/* refreshAll start/stopt de tick-interval mee met de klokstatus */
+APP.clock = { started: Date.now() - 60000, day: vandaag, pausedAt: null, brkBase: 0 };
+APP.refreshAll();
+check("refreshAll start tick-interval bij actieve klok", globalThis.__tickActief());
+APP.clock = null;
+APP.refreshAll();
+check("refreshAll stopt tick-interval zonder klok", !globalThis.__tickActief());
+
+/* pasDataToe: gedeelde logica voor sync en restore */
+APP.set = { name:"", start:vandaag, dayHrs:8, weekHrs:40, vacDays:20, vacExtra:0, advPM:8, advStart:0 };
+APP.pasDataToe({ days:{}, set:{ advPM:5 } }, false);
+check("pasDataToe sync: aanwezige instellingen overschreven", APP.set.advPM === 5);
+check("pasDataToe sync: ontbrekende instellingen blijven behouden", APP.set.dayHrs === 8);
+APP.set.dayHrs = 12;
+APP.pasDataToe({ days:{} }, true);
+check("pasDataToe restore: ontbrekende instellingen vallen terug op default", APP.set.dayHrs === 8);
+APP.pasDataToe({ days:{}, clock:{ started:Date.now(), day:vandaag, pausedAt:null, brkBase:0 } }, false);
+check("pasDataToe: klok overgenomen en tick gestart", !!APP.clock && globalThis.__tickActief());
+APP.clock = null;
+APP.refreshAll();
+
+(async function(){
+ /* checkSyncNieuwer: ongeldig sync-bestand geeft een melding en wordt niet geladen */
+ APP.syncHandle = {
+  name:"test.json",
+  getFile: () => Promise.resolve({ text: () => Promise.resolve(JSON.stringify({
+   days:{ "2025-07-04":{ date:"2025-07-04", type:"werk", v:"trein" } },
+   saved: new Date(Date.now() + 3600000).toISOString()
+  })) })
+ };
+ els["notification"].textContent = "";
+ APP.checkSyncNieuwer();
+ await new Promise(r => setImmediate(r));
+ check("checkSyncNieuwer meldt ongeldig sync-bestand", els["notification"].textContent.indexOf("ongeldig") >= 0);
+ check("checkSyncNieuwer laadt ongeldig bestand niet", !APP.days["2025-07-04"]);
+
+ /* checkSyncNieuwer: geldig nieuwer bestand wordt geladen (confirm-stub = true) */
+ APP.syncHandle = {
+  name:"test.json",
+  getFile: () => Promise.resolve({ text: () => Promise.resolve(JSON.stringify({
+   days:{ "2025-07-06":{ date:"2025-07-06", type:"werk", start:"09:00", end:"17:00", brk:0 } },
+   saved: new Date(Date.now() + 3600000).toISOString()
+  })) })
+ };
+ APP.checkSyncNieuwer();
+ await new Promise(r => setImmediate(r));
+ check("checkSyncNieuwer laadt geldig nieuwer bestand", !!APP.days["2025-07-06"]);
+ APP.syncHandle = null;
+
+ if(fouten){ console.error(fouten + " test(en) gefaald"); process.exit(1); }
+ console.log("Alle rooktests geslaagd");
+})().catch(function(e){ console.error(e); process.exit(1); });
