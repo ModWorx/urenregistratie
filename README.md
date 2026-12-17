@@ -52,4 +52,4 @@ node test/calculations.js # rekentest: 88 controles op alle berekeningen (saldi,
 
 CI (`.github/workflows/ci.yml`) controleert bij elke push en pull request de JavaScript-syntaxis en draait beide tests.
 
-Bij wijzigingen aan `sw.js` of aan gecachte bestanden (`index.html`, `manifest.webmanifest`, `icon.svg`): verhoog de cache-naam `CACHED` in `sw.js` (nu `uren-v2`), zodat clients de oude cache opruimen.
+Bij wijzigingen aan `sw.js` of aan gecachte bestanden (`index.html`, `manifest.webmanifest`, `icon.svg`): verhoog de cache-naam `CACHED` in `sw.js` (nu `uren-v3`), zodat clients de oude cache opruimen.
