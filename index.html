@@ -394,6 +394,7 @@ function saveStorage(){
 function saveClockOnly(){
  try{ localStorage.setItem("hrs_clock", JSON.stringify(APP.clock)); }
  catch(e){ __err("Opslaan mislukt: " + e.message); }
+ APP.schrijfSync();
 }
 
 function __err(msg){
@@ -986,7 +987,7 @@ APP.saveSettings = function(){
 /* ---------- back-up ---------- */
 APP.backup = function(){
  var blob = new Blob(
-  [JSON.stringify({ days:APP.days, set:APP.set, vt:APP.vt, sh:APP.sh }, null, 2)],
+  [JSON.stringify({ days:APP.days, set:APP.set, vt:APP.vt, sh:APP.sh, clock:APP.clock }, null, 2)],
   { type:"application/json" });
  var url = URL.createObjectURL(blob);
  var a = document.createElement("a");
@@ -1021,12 +1022,28 @@ function idbKrijgHandle(){
   });
  }).catch(function(){ return null; });
 }
+var syncTimer = null;
+var syncQueue = Promise.resolve();
+var SYNC_DEBOUNCE_MS = 2000;
+
 APP.schrijfSync = function(){
- var h = APP.syncHandle;
- if(!h || !h.createWritable){ return; }
- h.createWritable().then(function(w){
-  return w.write(JSON.stringify({ days:APP.days, vt:APP.vt, sh:APP.sh, set:APP.set, saved:new Date().toISOString() })).then(function(){ return w.close(); });
- }).catch(function(){});
+ if(syncTimer){ clearTimeout(syncTimer); }
+ syncTimer = setTimeout(function(){
+  syncTimer = null;
+  var h = APP.syncHandle;
+  if(!h || !h.createWritable){ return; }
+  var snapshot = JSON.stringify({
+   days:APP.days, vt:APP.vt, sh:APP.sh, set:APP.set, clock:APP.clock,
+   saved:new Date().toISOString()
+  });
+  syncQueue = syncQueue.then(function(){
+   return h.createWritable().then(function(w){
+    return w.write(snapshot).then(function(){ return w.close(); });
+   });
+  }).catch(function(e){
+   __err("Sync mislukt: " + (e && e.message ? e.message : e));
+  });
+ }, SYNC_DEBOUNCE_MS);
 };
 APP.kiesSyncBestand = function(){
  if(!window.showSaveFilePicker){ showNotify("Niet ondersteund in deze browser"); return; }
@@ -1052,6 +1069,7 @@ APP.pasSyncToe = function(d){
  if(d.set){
   for(var k in DEF){ if(d.set[k] !== undefined){ APP.set[k] = d.set[k]; } }
  }
+ if(d.clock !== undefined){ APP.clock = d.clock; }
  saveStorage(); APP.refreshAll(); APP.render_syncStatus();
 };
 APP.checkSyncNieuwer = function(){
@@ -1142,6 +1160,15 @@ function valideerBackup(d){
   if(d.set.advPM !== undefined && (typeof d.set.advPM !== "number" || !isFinite(d.set.advPM) || d.set.advPM < 0 || d.set.advPM > 100)){ throw new Error("ongeldige ADV-opbouw"); }
   if(d.set.advStart !== undefined && (typeof d.set.advStart !== "number" || !isFinite(d.set.advStart) || d.set.advStart < 0 || d.set.advStart > 100000)){ throw new Error("ongeldig ADV-startsaldo"); }
  }
+ if(d.clock !== undefined){
+  if(d.clock !== null && (typeof d.clock !== "object" || Array.isArray(d.clock))){ throw new Error("ongeldige klokstatus"); }
+  if(d.clock){
+   if(typeof d.clock.started !== "number" || !isFinite(d.clock.started)){ throw new Error("ongeldige klok-starttijd"); }
+   if(typeof d.clock.day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(d.clock.day)){ throw new Error("ongeldige klok-dag"); }
+   if(d.clock.pausedAt !== undefined && d.clock.pausedAt !== null && (typeof d.clock.pausedAt !== "number" || !isFinite(d.clock.pausedAt))){ throw new Error("ongeldige klok-pauzetijd"); }
+   if(d.clock.brkBase !== undefined && (typeof d.clock.brkBase !== "number" || !isFinite(d.clock.brkBase) || d.clock.brkBase < 0)){ throw new Error("ongeldige klok-pauzebasis"); }
+  }
+ }
 }
 
 APP.restore = function(inp){
@@ -1157,6 +1184,7 @@ APP.restore = function(inp){
    APP.days = d.days;
    APP.vt = d.vt || {};
    APP.sh = d.sh || {};
+   if(d.clock !== undefined){ APP.clock = d.clock; }
    var k;
    for(k in DEF){ APP.set[k] = (d.set && d.set[k] !== undefined) ? d.set[k] : DEF[k]; }
    saveStorage(); APP.refreshAll(); showNotify("Back-up hersteld");
