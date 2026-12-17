@@ -13,7 +13,7 @@ Een zelfstandige urenregistratie-app in één HTML-bestand (`index.html`), ontwi
 - **Belgische feestdagen** (automatisch berekend, incl. Pasen-afhankelijke dagen) met mogelijkheid tot verschuiven
 - **CSV-export** per jaar (puntkomma-gescheiden, klaar voor Excel)
 - **Back-up** van alle data als JSON, met volledige validatie bij import
-- **Cloud-sync** via Proton Drive-map (of een andere gesynchroniseerde map): automatische opstart-prompt bij nieuwere sync-data, plus statusregel met laatste synchronisatie en melding bij nieuwere data in het sync-bestand
+- **Cloud-sync** via Proton Drive-map (of een andere gesynchroniseerde map): melding bij nieuwere sync-data (bij het opstarten, bij het openen van de app en elke 5 minuten), plus statusregel met laatste synchronisatie
 
 ## Gebruik
 
@@ -33,6 +33,8 @@ Alle data staat lokaal in de browser (`localStorage`) op het apparaat zelf. Er w
 
 Sinds de cloud-sync (PR #4) kan de data ook gesynchroniseerd worden via een bestand in een gesynchroniseerde map (Proton Drive, of een andere map): de app koppelt een bestands-handle (bewaard in IndexedDB) en houdt een lopend totaal bij.
 
+**Bekende beperkingen van de sync**: de sync is *last-write-wins* op basis van tijdstippen. Werk niet tegelijk op twee apparaten in dezelfde data — de laatste opslag overschrijft de andere zonder samenvoegen. Ook kan klokverschil tussen apparaten ervoor zorgen dat nieuwere data niet wordt herkend. Zie je onverwacht oude gegevens, herstel dan een recente back-up. Een ongeldig sync-bestand wordt gemeld in plaats van stil genegeerd.
+
 ## Installatie als PWA
 
 De app is installeerbaar als PWA (o.a. Chrome op Android): `manifest.webmanifest` met naam, iconen (192+512, any+maskable), `start_url` en `display: standalone`, plus `sw.js` (minimale service worker met fetch-handler en app-shell-cache) en registratie in `index.html`.
@@ -49,3 +51,5 @@ node test/calculations.js # rekentest: 88 controles op alle berekeningen (saldi,
 ```
 
 CI (`.github/workflows/ci.yml`) controleert bij elke push en pull request de JavaScript-syntaxis en draait beide tests.
+
+Bij wijzigingen aan `sw.js` of aan gecachte bestanden (`index.html`, `manifest.webmanifest`, `icon.svg`): verhoog de cache-naam `CACHED` in `sw.js` (nu `uren-v2`), zodat clients de oude cache opruimen.
