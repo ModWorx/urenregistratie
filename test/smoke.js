@@ -11,7 +11,7 @@ const m = html.match(/<script>([\s\S]*?)<\/script>/);
 if(!m){ console.error("FAIL: geen <script> gevonden in index.html"); process.exit(1); }
 
 let code = m[1];
-code += "\n;globalThis.__APP=APP;globalThis.__saveStorage=saveStorage;globalThis.__todayIso=todayIso;globalThis.__valideerBackup=valideerBackup;";
+code += "\n;globalThis.__APP=APP;globalThis.__saveStorage=saveStorage;globalThis.__todayIso=todayIso;globalThis.__valideerBackup=valideerBackup;globalThis.__esc=esc;globalThis.__csvCell=csvCell;";
 
 function el(){
  return { style:{}, className:"", classList:{ add(){}, remove(){} },
@@ -52,6 +52,8 @@ const APP = globalThis.__APP;
 const saveStorage = globalThis.__saveStorage;
 const todayIso = globalThis.__todayIso;
 const valideerBackup = globalThis.__valideerBackup;
+const esc = globalThis.__esc;
+const csvCell = globalThis.__csvCell;
 
 check("initialisatie zonder fouten", !!(APP && APP.set && APP.set.dayHrs === 8));
 
@@ -133,6 +135,37 @@ check("valideerBackup weigert negatieve klok-pauzebasis", gegooidKlokBrk);
 let gegooidKlokType = false;
 try{ valideerBackup({ days:{}, clock:"loopt" }); }catch(e){ gegooidKlokType = true; }
 check("valideerBackup weigert niet-object klokstatus", gegooidKlokType);
+
+/* optimalisaties: esc, csvCell, caching */
+check("esc escaped single quote", esc("test'quote") === "test&#39;quote");
+check("esc escaped double quote", esc('test"quote') === "test&quot;quote");
+check("esc escaped ampersand", esc("a&b") === "a&amp;b");
+check("csvCell prefix dashes", csvCell("-2+3") === "'-2+3");
+check("csvCell prefix equals", csvCell("=1+1") === "'=1+1");
+check("csvCell prefix at", csvCell("@cmd") === "'@cmd");
+check("csvCell prefix tab", csvCell("\tcmd") === "'\tcmd");
+check("csvCell quoting bij puntkomma", csvCell("a;b") === '"a;b"');
+check("csvCell normale waarde ongewijzigd", csvCell("gewoon") === "gewoon");
+
+/* advInfo caching: zelfde resultaat bij herhaalde aanroep zonder datawijziging */
+APP.days = {};
+APP.set = { name:"", start:todayIso(), dayHrs:8, weekHrs:40, vacDays:20, vacExtra:0, advPM:8, advStart:0 };
+saveStorage();
+const adv1 = APP.advInfo();
+const adv2 = APP.advInfo();
+check("advInfo cache: zelfde object bij herhaalde aanroep", adv1 === adv2);
+
+/* vakInfo caching */
+const vak1 = APP.vakInfo(2025);
+const vak2 = APP.vakInfo(2025);
+check("vakInfo cache: zelfde used-waarde", vak1.used === vak2.used);
+check("vakInfo cache: zelfde total-waarde", vak1.total === vak2.total);
+
+/* cache-invalidatie na datawijziging: ADV-dag ajouté verlaagt saldo met 8u (480 min) */
+APP.days[vandaag] = { date:vandaag, type:"adv", start:"", end:"", brk:0, note:"" };
+saveStorage();
+const adv3 = APP.advInfo();
+check("advInfo cache geinvalideerd na saveStorage", adv3.saldo === adv1.saldo - 480);
 
 if(fouten){ console.error(fouten + " test(en) gefaald"); process.exit(1); }
 console.log("Alle rooktests geslaagd");
