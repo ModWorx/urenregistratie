@@ -990,14 +990,19 @@ APP.saveSettings = function(){
  APP.set.name = $("stName").value.trim();
  var sd = $("stStart").value;
  if(sd){ APP.set.start = sd; }
- var f = function(id){ return parseFloat($(id).value) || 0; };
- var clamp = function(v, min, max, def){ return Math.min(max, Math.max(min, v || def)); };
- APP.set.dayHrs = clamp(f("stDayHrs"), 1, 24, 8);
- APP.set.weekHrs = clamp(f("stWeekHrs"), 1, 80, 40);
- APP.set.vacDays = Math.round(clamp(f("stVac"), 0, 365, 20));
- APP.set.vacExtra = Math.round(clamp(f("stVacExtra"), 0, 365, 0));
- APP.set.advPM = clamp(f("stAdvPM"), 0, 100, 8);
- APP.set.advStart = clamp(f("stAdvStart"), 0, 100000, 0);
+ var f = function(id, def){
+  var raw = $(id).value;
+  if(raw === ""){ return def; }
+  var v = parseFloat(raw);
+  return isNaN(v) ? def : v;
+ };
+ var clamp = function(v, min, max){ return Math.min(max, Math.max(min, v)); };
+ APP.set.dayHrs = clamp(f("stDayHrs", 8), 1, 24);
+ APP.set.weekHrs = clamp(f("stWeekHrs", 40), 1, 80);
+ APP.set.vacDays = Math.round(clamp(f("stVac", 20), 0, 365));
+ APP.set.vacExtra = Math.round(clamp(f("stVacExtra", 0), 0, 365));
+ APP.set.advPM = clamp(f("stAdvPM", 8), 0, 100);
+ APP.set.advStart = clamp(f("stAdvStart", 0), 0, 100000);
  saveStorage(); APP.refreshAll(); showNotify("Instellingen opgeslagen");
 };
 

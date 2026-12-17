@@ -167,5 +167,27 @@ saveStorage();
 const adv3 = APP.advInfo();
 check("advInfo cache geinvalideerd na saveStorage", adv3.saldo === adv1.saldo - 480);
 
+/* saveSettings: expliciete 0 moet behouden blijven (niet vervangen door default) */
+els["stDayHrs"].value = "8";
+els["stWeekHrs"].value = "40";
+els["stVac"].value = "20";
+els["stVacExtra"].value = "0";
+els["stAdvPM"].value = "0";
+els["stAdvStart"].value = "0";
+els["stName"].value = "";
+els["stStart"].value = vandaag;
+APP.saveSettings();
+check("saveSettings: advPM=0 blijft 0 (niet default 8)", APP.set.advPM === 0);
+check("saveSettings: vacExtra=0 blijft 0", APP.set.vacExtra === 0);
+els["stAdvPM"].value = "999";
+APP.saveSettings();
+check("saveSettings: advPM=999 wordt geclampt naar 100", APP.set.advPM === 100);
+els["stDayHrs"].value = "0";
+APP.saveSettings();
+check("saveSettings: dayHrs=0 wordt geclampt naar 1", APP.set.dayHrs === 1);
+els["stDayHrs"].value = "";
+APP.saveSettings();
+check("saveSettings: lege dayHrs valt terug op default 8", APP.set.dayHrs === 8);
+
 if(fouten){ console.error(fouten + " test(en) gefaald"); process.exit(1); }
 console.log("Alle rooktests geslaagd");
