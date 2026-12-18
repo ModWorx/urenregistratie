@@ -1,5 +1,5 @@
 "use strict";
-var CACHED = "uren-v7";
+var CACHED = "uren-v8";
 var BESTANDEN = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", function(e){
