@@ -40,7 +40,7 @@ Sinds de cloud-sync (PR #4) kan de data ook gesynchroniseerd worden via een best
 
 ## Installatie als PWA
 
-De app is installeerbaar als PWA (o.a. Chrome op Android): `manifest.webmanifest` met naam, iconen (192+512, any+maskable), `start_url` en `display: standalone`, plus `sw.js` (minimale service worker met fetch-handler en app-shell-cache) en registratie in `index.html`.
+De app is installeerbaar als PWA (o.a. Chrome op Android): `manifest.webmanifest` met naam, iconen (PNG 192+512, plus een aparte maskable-variant en `apple-touch-icon.png` voor iOS), `start_url` en `display: standalone`, plus `sw.js` (minimale service worker met fetch-handler en app-shell-cache) en registratie in `index.html`. Het logo is een klok met een groen vinkje (tijd + geregistreerd) in een paars gradiënt; `icon.svg` is de vectorversie voor de favicon.
 
 Opmerking: in Brave moet eerst `brave://flags/#file-system-access-api` op **Enabled** staan, anders blijft de sync-kaart "Niet ondersteund" tonen.
 
@@ -56,4 +56,4 @@ node test/contrast.js     # WCAG AA-contrastcontrole van alle tekstkleuren in li
 
 CI (`.github/workflows/ci.yml`) controleert bij elke push en pull request de JavaScript-syntaxis en draait alle drie de tests.
 
-Bij wijzigingen aan `sw.js` of aan gecachte bestanden (`index.html`, `manifest.webmanifest`, `icon.svg`): verhoog de cache-naam `CACHED` in `sw.js` (nu `uren-v8`), zodat clients de oude cache opruimen.
+Bij wijzigingen aan `sw.js` of aan gecachte bestanden (`index.html`, `manifest.webmanifest`, `icon.svg`, de PNG-iconen): verhoog de cache-naam `CACHED` in `sw.js` (nu `uren-v9`), zodat clients de oude cache opruimen.

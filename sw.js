@@ -1,6 +1,6 @@
 "use strict";
-var CACHED = "uren-v8";
-var BESTANDEN = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+var CACHED = "uren-v9";
+var BESTANDEN = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", function(e){
  e.waitUntil(caches.open(CACHED).then(function(c){ return c.addAll(BESTANDEN); }).then(function(){ return self.skipWaiting(); }));
