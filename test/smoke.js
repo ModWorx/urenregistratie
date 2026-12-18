@@ -308,8 +308,9 @@ els["stTheme"].value = "dark";
 APP.saveSettings();
 check("saveSettings slaat thema op", APP.set.theme === "dark");
 APP.set.theme = "system";
-
-/* dashboard-hiërarchie en kalender-toegankelijkheid */
+check("dark mode: color-scheme voor native velden", /:root\[data-theme="dark"\]\{[^}]*color-scheme:dark/.test(html));
+check("dark mode: badges met donkere tekst", html.indexOf(':root[data-theme="dark"] .badge{color:#12121c}') >= 0);
+check("dark mode: diepere gradiënten voor witte tekst", html.indexOf("--grad-from:#5f4bd8") >= 0 && html.indexOf("--timer-to:#c0b5ff") >= 0);
 APP.render_dashboard();
 check("dashboard: headline-tegel aanwezig", els["dashboardStats"].innerHTML.indexOf("stat-tile headline") >= 0);
 check("dashboard: headline toont Deze week", els["dashboardStats"].innerHTML.indexOf("Deze week") >= 0);
