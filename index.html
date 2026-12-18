@@ -13,10 +13,10 @@
 :root{
  --primary:#6d4aff; --primary-dark:#5535d6; --primary-light:#efecff;
  --accent-text:#5535d6; --btn-bg:#6d4aff; --c-werk:#6d4aff;
- --bg:#f3f4f9; --surface:#ffffff; --surface-2:#fafbfe; --text:#1a1a2e; --muted:#7a7a92;
- --success:#0f9d58; --danger:#d64545; --danger-light:#fdecec;
+ --bg:#f3f4f9; --surface:#ffffff; --surface-2:#fafbfe; --text:#1a1a2e; --muted:#6b6b83;
+ --success:#0b8148; --danger:#bf3838; --danger-light:#fdecec;
  --border:#e6e8f2; --shadow:0 1px 2px rgba(30,27,75,.05),0 6px 20px rgba(30,27,75,.06);
- --c-vak:#2e9bd6; --c-adv:#e07b39; --c-ziek:#c158c9; --c-feest:#1a9e8f; --c-vervoer:#64748b;
+ --c-vak:#1a76b5; --c-adv:#a85a20; --c-ziek:#9c40a8; --c-feest:#107d70; --c-vervoer:#64748b; --c-vrij:#6b6b83;
  --cal-bg:#fbfbff; --cal-we:#f5f3ff; --nav-bg:rgba(255,255,255,.92);
  --notif-bg:#1a1a2e; --notif-text:#ffffff;
  --warn-bg:#fff7ed; --warn-border:#fdba74; --warn-text:#9a3412;
@@ -31,7 +31,7 @@
  --bg:#12121c; --surface:#1d1d2b; --surface-2:#252536; --text:#e8e8f2; --muted:#9a9ab0;
  --success:#34c77b; --danger:#f07474; --danger-light:#3a2228;
  --border:#33334a; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
- --c-vak:#4db2e8; --c-adv:#e89a5e; --c-ziek:#d47ae0; --c-feest:#2bb8a6; --c-vervoer:#94a3b8;
+ --c-vak:#4db2e8; --c-adv:#e89a5e; --c-ziek:#d47ae0; --c-feest:#2bb8a6; --c-vervoer:#94a3b8; --c-vrij:#b3b0c8;
  --cal-bg:#191924; --cal-we:#221d33; --nav-bg:rgba(29,29,43,.92);
  --notif-bg:#e8e8f2; --notif-text:#1a1a2e;
  --warn-bg:#2e2418; --warn-border:#6b4e2a; --warn-text:#e8b98a;
@@ -89,14 +89,15 @@ section.active{display:block;animation:fadeIn .18s ease}
 .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:0.66rem;font-weight:700;color:#fff;letter-spacing:.3px;vertical-align:middle}
 :root[data-theme="dark"] .badge{color:#12121c}
 :root[data-theme="dark"] .badge.bg-werk{color:#fff}
+:root[data-theme="dark"] .btn.success{color:#12121c}
 .bg-werk{background:var(--c-werk)}
 .bg-vak{background:var(--c-vak)}
 .bg-adv{background:var(--c-adv)}
 .bg-ziek{background:var(--c-ziek)}
 .bg-feest{background:var(--c-feest)}
 .bg-miss{background:var(--danger)}
-.bg-verw{background:#b3b0c8}
-.bg-vrij{background:#b3b0c8}
+.bg-verw{background:var(--c-vrij)}
+.bg-vrij{background:var(--c-vrij)}
 .bg-vervoer{background:var(--c-vervoer)}
 
 .table-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:14px}
@@ -436,7 +437,7 @@ var MAAN = ["januari","februari","maart","april","mei","juni","juli","augustus",
 var DG = ["zo","ma","di","wo","do","vr","za"];
 var TL = { werk:"Werken", vak:"Vakantie", adv:"ADV", ziek:"Ziekte", feest:"Feestdag", miss:"Ontbreekt", verw:"Verwacht", vrij:"Vrij" };
 var BG = { werk:"bg-werk", vak:"bg-vak", adv:"bg-adv", ziek:"bg-ziek", feest:"bg-feest", miss:"bg-miss", verw:"bg-verw", vrij:"bg-vrij" };
-var KLEUR = { werk:"#6d4aff", vak:"#2e9bd6", adv:"#e07b39", ziek:"#c158c9", feest:"#1a9e8f", miss:"#d64545", verw:"#b3b0c8", vrij:"#b3b0c8" };
+var KLEUR = { werk:"var(--c-werk)", vak:"var(--c-vak)", adv:"var(--c-adv)", ziek:"var(--c-ziek)", feest:"var(--c-feest)", miss:"var(--danger)", verw:"var(--c-vrij)", vrij:"var(--c-vrij)" };
 function vtIco(r){ return r && r.v === "fiets" ? "🚲" : r && r.v === "auto" ? "🚗" : ""; }
 function vtLbl(r){ return r && r.v === "fiets" ? "🚲 Fiets" : r && r.v === "auto" ? "🚗 Auto" : "—"; }
 
